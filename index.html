@@ -1171,6 +1171,11 @@ textarea.lc-in{min-height:88px;resize:none;line-height:1.5}
     <div class="navigation-content">
       <a class="logo" href="#" aria-label="Vortixly home"><span class="vx-wm"><span class="vx-wm__ink">Vort</span><span class="vx-wm__red">ixly</span></span></a>
 
+      <button class="vx-theme" type="button" aria-pressed="false" aria-label="Switch to dark theme">
+        <svg class="vx-theme__icon vx-theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="2.4"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
+        <svg class="vx-theme__icon vx-theme__moon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="0.9"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="0.9"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
+      </button>
+
       <button class="toggle" type="button"
               data-open-label="Open the menu" data-close-label="Close the menu"
               aria-label="Open the menu" aria-expanded="false" aria-controls="vx-overlay">
@@ -3689,5 +3694,95 @@ Found first. Chosen faster.&lt;/p&gt;
     </nav>
   </div>
 </footer>
-<!-- /CTA-FOOTER --></body>
+<!-- /CTA-FOOTER --><style>
+/* ===== Dot-matrix light and dark theme ===== */
+.vx-theme{position:fixed!important;z-index:120!important;right:clamp(12px,2.4vw,24px)!important;bottom:clamp(12px,2.4vw,24px)!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:0!important;border:1px solid rgba(20,33,61,.16)!important;border-radius:999px!important;background:rgba(255,255,255,.92)!important;color:#14213d!important;cursor:pointer!important;box-shadow:0 6px 20px -6px rgba(20,33,61,.28)!important;transition:background .18s ease,color .18s ease,border-color .18s ease!important}
+.vx-theme:hover{background:#fff!important}
+.vx-theme:focus-visible{outline:2px solid #e63946!important;outline-offset:3px!important}
+.vx-theme__icon{grid-area:1/1!important;width:20px!important;height:20px!important;fill:currentColor!important}
+.vx-theme__moon{display:none!important}
+html[data-theme="dark"] .vx-theme{background:rgba(22,27,34,.92)!important;color:#eef1f6!important;border-color:rgba(238,241,246,.22)!important;box-shadow:0 6px 20px -6px rgba(0,0,0,.6)!important}
+html[data-theme="dark"] .vx-theme:hover{background:#1d242d!important}
+html[data-theme="dark"] .vx-theme__sun{display:none!important}
+html[data-theme="dark"] .vx-theme__moon{display:block!important}
+html[data-theme="dark"]{color-scheme:dark!important;--brand-bg:#0d1014!important;--brand-surface:#11151a!important;--brand-text:#eef1f6!important;--brand-muted:rgba(238,241,246,.78)!important;--brand-sub:rgba(238,241,246,.86)!important;--brand-panel:#171c23!important;--brand-on-panel:#eef1f6!important;--bg:var(--brand-bg)!important;--paper:var(--brand-surface)!important;--ink:var(--brand-text)!important;--mute:var(--brand-muted)!important;--sub:var(--brand-sub)!important}
+html[data-theme="dark"] body{background:#11151a!important;color:#eef1f6!important}
+html[data-theme="dark"] .dx{background:#161b22!important;--ink:#eef1f6!important;--body:#c7ccd6!important;--muted:rgba(238,241,246,.6)!important}
+html[data-theme="dark"] .capabilities{--cap-ink:#eef1f6!important;--cap-mute:#a9b1bd!important;--cap-line:#2a313a!important}
+html[data-theme="dark"] .cap-wrap{background:#161b22!important;border-color:#2a313a!important;box-shadow:none!important}
+html[data-theme="dark"] .cfq{background:#11151a!important}
+html[data-theme="dark"] .cfq-item{background:#161b22!important;border-color:#242a33!important;box-shadow:none!important}
+html[data-theme="dark"] .lc-card{background:#161b22!important;border-color:#2a313a!important;box-shadow:none!important}
+html[data-theme="dark"] .lc-in{background:#0f141a!important;border-color:#2a313a!important;color:#eef1f6!important}
+html[data-theme="dark"] .lc-in::placeholder{color:#7d8794!important}
+html[data-theme="dark"] .lc-sec{background:#0f141a!important;border-color:#2a313a!important;color:#c7ccd6!important}
+html[data-theme="dark"] .lc-sec-l{color:#d7dce4!important}
+html[data-theme="dark"] .lc-badge{background:#1d242d!important;border-color:#3a2a26!important}
+html[data-theme="dark"] .lc-h3,html[data-theme="dark"] .lc-h2{color:#f4f6f9!important}
+html[data-theme="dark"] .lc-sub,html[data-theme="dark"] .lc-eyebrow{color:#9aa3b0!important}
+html[data-theme="dark"] .lc-p{color:#c7ccd6!important}
+html[data-theme="dark"] .mq-panel{background:#161b22!important;border-color:#2a313a!important}
+html[data-theme="dark"] .cta-wrap{background:#0d1014!important}
+html[data-theme="dark"] .cfq-q{color:#eef1f6!important}
+html[data-theme="dark"] .cfq-a{color:#c7ccd6!important}
+
+html[data-theme="dark"] .etrust{background:#11151a!important;color:#eef1f6!important}
+html[data-theme="dark"] .et-eyebrow{color:rgba(238,241,246,.62)!important}
+html[data-theme="dark"] .et-title{color:#eef1f6!important}
+html[data-theme="dark"] .et-sub{color:rgba(238,241,246,.74)!important}
+html[data-theme="dark"] .et-seq-caption{color:#c7ccd6!important}
+html[data-theme="dark"] .et-seq-caption span{color:#e7a7b7!important}
+html[data-theme="dark"] .sw-eyebrow{color:rgba(238,241,246,.6)!important}
+html[data-theme="dark"] .sw-title{color:#eef1f6!important}
+html[data-theme="dark"] .sw-lede{color:#c7ccd6!important}
+html[data-theme="dark"] .sw-card{background:rgba(255,255,255,.94)!important;border-color:rgba(255,255,255,.28)!important;box-shadow:0 20px 40px -28px rgba(0,0,0,.9)!important}
+html[data-theme="dark"] .sw-note{color:rgba(238,241,246,.55)!important}
+html[data-theme="dark"] .sw-note a{color:#c7ccd6!important}
+html[data-theme="dark"] .ts-title{color:#eef1f6!important}
+html[data-theme="dark"] .ts-sub{color:rgba(238,241,246,.7)!important}
+html[data-theme="dark"] .ts-active-name{color:#eef1f6!important}
+html[data-theme="dark"] .ts-active-desc{color:rgba(238,241,246,.65)!important}
+html[data-theme="dark"] .ts-row span{color:rgba(238,241,246,.78)!important}
+html[data-theme="dark"] .ts-slot{background:#161b22!important;border-color:#2a313a!important}
+html[data-theme="dark"] .ts-active{border-color:#2a313a!important}
+html[data-theme="dark"] .footer{--mist:#171c24!important}
+html[data-theme="dark"] .footer__stage{background:linear-gradient(to bottom,#0d1014 0%,#151a22 58%,#1b2130 100%)!important}
+html[data-theme="dark"] .footer__stage::after{background:linear-gradient(to bottom,#0d1014 0%,rgba(13,16,20,.95) 50%,rgba(13,16,20,.7) 68%,rgba(13,16,20,0) 90%)!important}
+html[data-theme="dark"] .footer__fog{background:linear-gradient(to top,#171c24 0%,rgba(23,28,36,.6) 30%,rgba(23,28,36,0) 100%)!important}
+/* the hero keeps its video; only the light-theme dots and curve follow the theme */
+html[data-theme="dark"] .hero--bg{background:#0b0e12!important}
+html[data-theme="dark"] .mq-sub{color:rgba(238,241,246,.7)!important}
+html[data-theme="dark"] .mq-eyebrow{color:rgba(238,241,246,.6)!important}
+html[data-theme="dark"] .capabilities{--cap-red:#f87171!important}
+html[data-theme="dark"] .showcase__glow{background:#1d242d!important;opacity:.5!important}
+html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
+@media(prefers-reduced-motion:reduce){.vx-theme{transition:none}}</style>
+<script>
+(function () {
+  "use strict";
+  var KEY = "vx-theme";
+  var root = document.documentElement;
+  var btn = document.querySelector(".vx-theme");
+  function apply(theme) {
+    root.setAttribute("data-theme", theme);
+    if (!btn) return;
+    var dark = theme === "dark";
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    btn.title = dark ? "Switch to light theme" : "Switch to dark theme";
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var system = window.matchMedia("(prefers-color-scheme: dark)");
+  apply(saved === "dark" || saved === "light" ? saved : (system.matches ? "dark" : "light"));
+  if (btn) {
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
 </html>
