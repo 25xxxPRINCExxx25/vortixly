@@ -2183,6 +2183,17 @@ var INK=(getComputedStyle(document.documentElement).getPropertyValue("--brand-te
         </span>
       </div>
     </div>
+      <div class="showcase__controls" role="group" aria-label="Showreel controls" hidden>
+        <button class="showcase__control" type="button" data-showreel-play aria-label="Play showreel" title="Play showreel">
+          <svg class="showcase__icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l12 7-12 7z"/></svg>
+          <svg class="showcase__icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg>
+        </button>
+        <span class="showcase__control-divider" aria-hidden="true"></span>
+        <button class="showcase__control" type="button" data-showreel-volume="-1" aria-label="Volume down" title="Volume down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l4 3V7l-4 3zM15 12h6"/></svg></button>
+        <output class="showcase__volume" aria-label="Showreel volume" aria-live="polite">100%</output>
+        <button class="showcase__control" type="button" data-showreel-volume="1" aria-label="Volume up" title="Volume up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l4 3V7l-4 3zM15 12h6m-3-3v6"/></svg></button>
+        <span class="showcase__status" role="status"></span>
+      </div>
   </div>
 </section>
 
@@ -2233,27 +2244,76 @@ var INK=(getComputedStyle(document.documentElement).getPropertyValue("--brand-te
   .showcase__frame{width:84vw}
   .showcase__player{border-radius:36px}
 }
+.showcase__frame{position:relative}
+.showcase__controls[hidden],.showcase__controls [hidden]{display:none}
+.showcase__controls{position:absolute;right:clamp(7px,1.4vw,18px);bottom:clamp(7px,1.4vw,18px);z-index:11;display:flex;align-items:center;gap:2px;min-width:0;padding:3px;border:1px solid #ffffff44;border-radius:999px;background:#171719ec;color:#fff;box-shadow:0 3px 14px #0006;cursor:default}
+.showcase__control{appearance:none;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer}
+.showcase__control:hover:not(:disabled){background:#ffffff26}.showcase__control:active:not(:disabled){background:#ffffff38}
+.showcase__control:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.showcase__control:disabled{opacity:.38;cursor:default}
+.showcase__control svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.showcase__control svg[hidden]{display:none}
+.showcase__control-divider{display:block;width:1px;height:18px;background:#ffffff40;margin:0 2px}
+.showcase__volume{min-width:36px;color:#fff;text-align:center;font:600 12px/1.25 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.showcase__status:empty{display:none}
+.showcase__status{position:absolute;right:0;bottom:calc(100% + 7px);max-width:min(220px,75vw);width:max-content;padding:6px 10px;border-radius:8px;background:#191919;color:#fff;font:500 12px/1.35 system-ui,sans-serif}
+
+@media(max-width:639px){.showcase__controls{position:relative;right:auto;bottom:auto;width:max-content;max-width:100%;margin:9px 0 0 auto}}
 </style>
 
 <script>
-(function(){
-  var v = document.getElementById('showcaseVideo');
-  var o = document.getElementById('showcaseOverlay');
-  if (!v || !o) return;
-  function hide(){ o.classList.add('is-hidden'); }
-  function show(){ o.classList.remove('is-hidden'); }
-  function play(){
-    var p = v.play();
-    hide();
-    if (p && p.catch) p.catch(function(){ show(); });
+function initShowreel(root){
+  var v=root.querySelector('#showcaseVideo'),o=root.querySelector('#showcaseOverlay'),c=root.querySelector('.showcase__controls');
+  if(!v||!o||!c)return;
+  var toggle=c.querySelector('[data-showreel-play]'),controls=c.querySelectorAll('[data-showreel-volume]'),minus=controls[0],plus=controls[1],out=c.querySelector('output'),status=c.querySelector('.showcase__status');
+  var canSet=false,context=null,gain=null,source=null,level=1,failed=false;
+  try{
+    var initial=v.volume,test=initial===1?.99:1;
+    v.volume=test;canSet=Math.abs(v.volume-test)<.001;v.volume=initial;
+  }catch(e){}
+  var AC=window.AudioContext||window.webkitAudioContext;
+  function update(){
+    var playing=!v.paused&&!v.ended,label=playing?'Pause showreel':'Play showreel';
+    toggle.setAttribute('aria-label',label);toggle.title=label;
+    toggle.querySelector('.showcase__icon-play').hidden=playing;
+    toggle.querySelector('.showcase__icon-pause').hidden=!playing;
+    out.textContent=failed?'Device':Math.round(level*100)+'%';
+    minus.disabled=failed||level<=0;plus.disabled=failed||level>=1;
   }
-  o.addEventListener('click', play);
-  o.addEventListener('keydown', function(e){
-    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); play(); }
-  });
-  v.addEventListener('playing', hide);
-  v.addEventListener('ended', show);
-})();
+  function useDevice(){failed=true;status.textContent='Use your device volume buttons.';update();}
+  function pauseOrPlay(){
+    if(!v.paused&&!v.ended){v.pause();return;}
+    if(context&&context.state==='suspended')context.resume().catch(function(){});
+    var p=v.play();if(p&&p.catch)p.catch(function(){status.textContent='Could not play. Try again.';update();});
+  }
+  function startAudioGain(){
+    if(gain)return true;
+    if(!AC)return false;
+    try{
+      context=new AC(); gain=context.createGain();
+      source=context.createMediaElementSource(v); source.connect(gain); gain.connect(context.destination);
+      context.resume().catch(function(){useDevice();});
+      return true;
+    }catch(e){gain=null;context=null;return false;}
+  }
+  function change(e){
+    if(failed)return;
+    var next=Math.max(0,Math.min(10,Math.round(level*10)+Number(e.currentTarget.dataset.showreelVolume)))/10;
+    if(canSet){try{v.volume=next;}catch(e){canSet=false;}if(Math.abs(v.volume-next)>.001)canSet=false;}
+    if(!canSet){if(!startAudioGain()){useDevice();return;}gain.gain.value=next;}
+    level=next;update();
+  }
+  o.addEventListener('click',pauseOrPlay);
+  o.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){e.preventDefault();pauseOrPlay();}});
+  toggle.addEventListener('click',pauseOrPlay);
+  controls.forEach(function(b){b.addEventListener('click',change);});
+  v.addEventListener('playing',function(){status.textContent=failed?'Use your device volume buttons.':'';if(document.activeElement===o)toggle.focus({preventScroll:true});o.classList.add('is-hidden');update();});
+  v.addEventListener('pause',update);
+  v.addEventListener('ended',function(){o.classList.remove('is-hidden');update();});
+  v.addEventListener('volumechange',function(){if(canSet){level=v.muted?0:v.volume;update();}});
+  c.hidden=false;update();
+}
+initShowreel(document.getElementById('showcase-video'));
 </script>
 <!-- /SHOWCASE --><!-- ENGINEERING-TRUST -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
