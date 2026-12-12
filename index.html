@@ -1146,6 +1146,19 @@ textarea.lc-in{min-height:88px;resize:none;line-height:1.5}
 .hero--bg .mnk-nav .navigation-submenu{color:var(--brand-on-panel)}
 .hero--bg .cta-pill:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:760px){.hero--bg .hero-bg{object-position:center}.hero--bg .hero-bg-shade{background:linear-gradient(180deg,rgba(0,0,0,.44),rgba(0,0,0,.36) 52%,rgba(0,0,0,.16)),radial-gradient(ellipse at 50% 39%,rgba(0,0,0,.44) 0%,rgba(0,0,0,.18) 63%,transparent 95%)}}
+/* phone-only hero layout: text anchored low, left aligned (preview) */
+.hero-eyebrow,.hero-cta-arrow{display:none}
+@media (max-width:760px){
+  .hero--bg .copy{left:0;right:0;top:auto;bottom:calc(58px + env(safe-area-inset-bottom));transform:none;width:auto;max-width:none;padding:0 26px;text-align:left}
+  .hero--bg .copy .slot-h1{text-align:left}
+  .hero--bg .copy h1{font-size:clamp(33px,10.2vw,42px);line-height:1.09;letter-spacing:-.02em;text-align:left}
+  .hero--bg .copy h1 .g,.hero--bg .copy h1 .k{display:block}
+  .hero--bg .hero-eyebrow{display:block;margin:0 0 13px;font-family:Inter,system-ui,sans-serif;font-size:11px;font-weight:600;line-height:1.4;letter-spacing:.02em;color:#fff;opacity:.95}
+  .hero--bg .copy .slot-sub{display:none}
+  .hero--bg .copy .cta{margin-top:26px;display:flex;align-items:center;justify-content:flex-start;gap:10px}
+  .hero--bg .hero-cta-arrow{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:999px;background:var(--brand-cta);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.35)}
+  .hero--bg .hero-cta-arrow svg{width:19px;height:19px}
+}
 </style>
 </head>
 <body>
@@ -1250,6 +1263,7 @@ textarea.lc-in{min-height:88px;resize:none;line-height:1.5}
   </nav>
 
   <div class="copy">
+    <p class="hero-eyebrow">Our promise</p>
     <div class="slot slot-h1">
       <h1 class="set on"><span class="g">Digital marketing</span><span class="k">that brings customers.</span></h1>
       <h1 class="set" aria-hidden="true"><span class="g">Attention is</span><span class="k">the whole game.</span></h1>
@@ -1272,6 +1286,7 @@ textarea.lc-in{min-height:88px;resize:none;line-height:1.5}
           <span class="cta-label">Get a free audit</span>
         </span>
       </a>
+      <span class="hero-cta-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13.5 6.2 19.4 12l-5.9 5.8"/></svg></span>
     </div>
   </div>
 
