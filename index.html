@@ -1135,10 +1135,23 @@ textarea.lc-in{min-height:88px;resize:none;line-height:1.5}
 .sw:not(.sw-in) .sw-card{opacity:1;translate:none}
 .sw-title{max-width:none;text-wrap:initial}
 @media(max-width:420px){.sw-title{font-size:clamp(29px,8.4vw,35px)}}
+/* The hero video is decorative. The foreground stays independent. */
+.hero.hero--bg{background:#161923;--ink:#fff;--mute:#f3f3f5;--sub:#fff}
+.hero--bg #dots{display:none}
+.hero--bg .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;pointer-events:none;filter:brightness(1.1)}
+.hero--bg .hero-bg-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,.09) 100%),radial-gradient(ellipse at 50% 39%,rgba(0,0,0,.50) 0%,rgba(0,0,0,.20) 63%,transparent 95%)}
+.hero--bg::after{display:none}
+.hero--bg .copy{text-shadow:0 1px 3px rgba(0,0,0,.5),0 2px 18px rgba(0,0,0,.72),0 0 46px rgba(0,0,0,.42)}
+.hero--bg .mnk-nav .vx-wm__red{color:#ff8290}
+.hero--bg .mnk-nav .navigation-submenu{color:var(--brand-on-panel)}
+.hero--bg .cta-pill:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:760px){.hero--bg .hero-bg{object-position:center}.hero--bg .hero-bg-shade{background:linear-gradient(180deg,rgba(0,0,0,.44),rgba(0,0,0,.36) 52%,rgba(0,0,0,.16)),radial-gradient(ellipse at 50% 39%,rgba(0,0,0,.44) 0%,rgba(0,0,0,.18) 63%,transparent 95%)}}
 </style>
 </head>
 <body>
-<section class="hero">
+<section class="hero hero--bg">
+  <video class="hero-bg" aria-hidden="true" muted playsinline loop preload="none" poster="./hero-background-poster.jpg" data-src="./3-vortixly-hero-background-dec13.mp4"></video>
+  <div class="hero-bg-shade" aria-hidden="true"></div>
   <canvas id="dots" aria-hidden="true"></canvas>
 
   <nav class="mnk-nav" data-mnk-nav aria-label="Primary navigation">
@@ -1263,6 +1276,28 @@ textarea.lc-in{min-height:88px;resize:none;line-height:1.5}
   </div>
 
 </section>
+<script>function initHeroBackground(root){
+  if(!root)return;
+  const v=root.querySelector('.hero-bg');
+  if(!v)return;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  /* The clip is silent and loops on its own. If the browser refuses autoplay the poster
+     stays put, and the first touch, key press or scroll tries again. */
+  function start(){
+    if(!v.getAttribute('src'))v.src=v.dataset.src;
+    v.defaultMuted=true;v.muted=true;
+    const p=v.play();
+    if(p&&p.catch)p.catch(function(){});
+  }
+  function retry(){if(!reduced.matches&&v.paused)start();}
+  if(reduced.matches)return;
+  ['pointerdown','touchstart','keydown','scroll'].forEach(function(t){
+    window.addEventListener(t,retry,{once:true,passive:true});
+  });
+  if(reduced.addEventListener)reduced.addEventListener('change',function(e){if(e.matches)v.pause();else start();});
+  start();
+}
+initHeroBackground(document.querySelector(".hero--bg"));</script>
 
 
 
