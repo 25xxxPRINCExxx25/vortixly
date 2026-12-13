@@ -459,10 +459,10 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
   display:inline-flex;align-items:center;
   font-family:Inter,sans-serif;font-size:calc(var(--tfs) * .3);font-weight:600;
   letter-spacing:-.005em;color:var(--ink);
-  padding:.34em .66em;border-radius:.18em;margin:0 .42em;
+  padding:.40em .78em .40em .46em;border-radius:.20em;margin:0 .42em;
   background:#e8ebf3;box-shadow:0 .1em .3em rgba(0,0,0,.28);
 }
-#track .stk.r{background:var(--red);color:#fff;margin-top:.34em}
+#track .stk.r{background:var(--red);color:#fff;margin-top:.34em;padding:.46em .9em}
 #track .stk.w{background:#fff}
 .close__foot{
   position:absolute;left:0;right:0;bottom:0;z-index:2;
@@ -565,9 +565,10 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
 .card__bot{display:flex;align-items:flex-end;justify-content:space-between;gap:calc(var(--cw) * .06)}
 .card__mark{width:24%}
 #track .stk img{
-  width:1.12em;height:1.12em;flex:0 0 auto;object-fit:cover;
-  border-radius:.26em;margin-right:.46em;
-  box-shadow:0 0 0 1px rgba(20,33,61,.12),0 1px 2px rgba(20,33,61,.14);
+  width:clamp(26px,1.62em,32px);height:clamp(26px,1.62em,32px);
+  flex:0 0 auto;object-fit:cover;object-position:50% 32%;
+  border-radius:.34em;margin-right:.55em;
+  box-shadow:0 0 0 1px rgba(20,33,61,.14),0 2px 5px rgba(20,33,61,.18);
 }
 @media (max-width:819px){
   #cam{top:21%;width:clamp(150px,46vw,215px)}
@@ -730,7 +731,7 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
     <div id="close">
       <div id="cam" aria-hidden="true"><img alt="" decoding="async"></div>
       <div id="track">
-        <span class="stk w"><img src="./assets/work/dashboard.webp" alt="" loading="lazy" decoding="async">One studio, start to finish</span><span class="tw dim">Delhi based,</span><span class="tw dim">working worldwide.</span><span class="tw">Websites,</span><span class="stk"><img src="./assets/services/services-seo.webp" alt="" loading="lazy" decoding="async">ads</span><span class="tw dim">and</span><span class="stk"><img src="./assets/services/services-web.webp" alt="" loading="lazy" decoding="async">search</span><span class="tw">that bring</span><span class="tw">customers.</span><span class="brk" aria-hidden="true"></span><span class="stk r">Start a project</span>
+        <span class="stk w"><img src="./assets/services/services-voice.webp" alt="" loading="lazy" decoding="async">One studio, start to finish</span><span class="tw dim">Delhi based,</span><span class="tw dim">working worldwide.</span><span class="tw">Websites,</span><span class="stk"><img src="./assets/services/services-mobile.webp" alt="" loading="lazy" decoding="async">ads</span><span class="tw dim">and</span><span class="stk"><img src="./assets/services/services-crm.webp" alt="" loading="lazy" decoding="async">search</span><span class="tw">that bring</span><span class="tw">customers.</span><span class="brk" aria-hidden="true"></span><span class="stk r">Start a project</span>
       </div>
       <div class="close__foot">
         <span class="close__brand">Vort<span class="red">ixly</span></span>
@@ -797,9 +798,10 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
   var chipsBox = document.getElementById("chips");
   var chips = [];
   var CHIP_IMGS = [
-    "./assets/work/dashboard.webp","./assets/work/checkout.webp","./assets/work/product.webp",
-    "./assets/work/reel/10-work-02.jpg","./assets/work/reel/11-work-03.jpg",
-    "./assets/work/reel/12-work-04.jpg","./assets/work/reel/13-work-05.jpg"
+    "./assets/services/services-voice.webp","./assets/services/services-mobile.webp",
+    "./assets/services/services-crm.webp","./assets/work/reel/15-work-07.jpg",
+    "./assets/services/services-hrm.webp","./assets/work/reel/14-work-06.jpg",
+    "./assets/services/services-erp.webp"
   ];
   for(var ci=0;ci<7;ci++){
     var d = document.createElement("div");
@@ -1380,4 +1382,4 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
 })();
 </script>
 </body>
-</html>
+  </html>
