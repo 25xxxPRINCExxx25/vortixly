@@ -453,6 +453,7 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
   line-height:1.18;
 }
 #track .tw{display:inline-block;margin-right:0}
+#track .brk{flex:0 0 100%;height:0;margin:0}
 #track .tw.dim{color:rgba(255,255,255,.42)}
 #track .stk{
   display:inline-flex;align-items:center;
@@ -461,7 +462,7 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
   padding:.34em .66em;border-radius:.18em;margin:0 .42em;
   background:#e8ebf3;box-shadow:0 .1em .3em rgba(0,0,0,.28);
 }
-#track .stk.r{background:var(--red);color:#fff}
+#track .stk.r{background:var(--red);color:#fff;margin-top:.34em}
 #track .stk.w{background:#fff}
 .close__foot{
   position:absolute;left:0;right:0;bottom:0;z-index:2;
@@ -505,7 +506,8 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
   .frame__words{padding:0 18px 22px;flex-direction:column;align-items:flex-start;gap:6px}
   .frame__words .fw:nth-child(2){text-align:left}
   .frame__words .fw{font-size:19px}
-  #close .close__foot{padding:0 74px 24px 18px;flex-direction:column;align-items:flex-start;gap:12px}
+  #close .close__foot{padding:0 74px 26px 18px;flex-direction:column;align-items:flex-start;gap:16px}
+  .close__brand{line-height:1.1;display:block}
   #foot{padding:48px 18px 34px}
 }
 
@@ -676,12 +678,10 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
 
     <div id="close">
       <div id="track">
-        <span class="stk w">One studio, start to finish</span><span class="tw dim">Delhi based,</span><span class="tw dim">working worldwide.</span><span class="tw">Websites,</span><span class="stk">ads</span><span class="tw dim">and</span><span class="stk">search</span><span class="tw">that bring</span><span class="tw">customers.</span><span class="stk r">Start a project</span><span class="tw">&nbsp;</span>
+        <span class="stk w">One studio, start to finish</span><span class="tw dim">Delhi based,</span><span class="tw dim">working worldwide.</span><span class="tw">Websites,</span><span class="stk">ads</span><span class="tw dim">and</span><span class="stk">search</span><span class="tw">that bring</span><span class="tw">customers.</span><span class="brk" aria-hidden="true"></span><span class="stk r">Start a project</span><span class="tw">&nbsp;</span>
       </div>
       <div class="close__foot">
         <span class="close__brand">Vort<span class="red">ixly</span></span>
-        <a class="pill" href="https://wa.me/919519612921">Start a project
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <span class="close__note">&copy; 2026 Vortixly &middot; Made in Delhi.</span>
       </div>
     </div>
