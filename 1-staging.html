@@ -2590,18 +2590,22 @@ html[data-theme="dark"] .etrust.etr{background:var(--brand-surface,#fff)!importa
   .etr-card>img{transform:none!important}
 }
 
-/* mobile: the same plate grid, two columns, type scaled to fit */
+/* mobile: the same plate grid, two-up, plates stacked so nothing clips */
 @media (max-width:767px){
+  .etr-float{display:none}
   .etr-grid{grid-template-columns:1fr 1fr;gap:10px}
   .etr-cell.wide{grid-column:span 2}
   .etr-card{aspect-ratio:3/4}
   .etr-cell.wide .etr-card{aspect-ratio:16/9}
-  .etr-plate{max-width:100%;padding:7px 9px 9px;border-top-width:2px}
-  .etr-name{font-size:clamp(.8rem,3.3vw,1rem);line-height:1.2;overflow-wrap:break-word;text-wrap:balance}
-  .etr-meta{margin-top:4px;gap:6px;flex-wrap:wrap}
-  .etr-cat,.etr-tag{font-size:9.5px;line-height:1.3}
-  .etr-plus{right:8px;top:8px;width:22px;height:22px;font-size:10px}
   .etr-cards{padding-left:16px;padding-right:16px}
+  .etr-plate{max-width:100%;padding:7px 9px 9px}
+  .etr-name{display:block;font-size:clamp(.8rem,3.3vw,1rem);line-height:1.25;
+    overflow-wrap:break-word;text-wrap:balance}
+  .etr-meta{display:block;margin-top:3px}
+  .etr-cat,.etr-tag{display:block;font-size:9.5px;line-height:1.35;white-space:normal;overflow-wrap:break-word}
+  .etr-tag{margin-top:2px}
+  .etr-plus{right:8px;top:8px;width:22px;height:22px;font-size:10px}
+  .etr-cta-arrow{margin-bottom:0;margin-left:8px;flex:none}
 }
 </style>
 
