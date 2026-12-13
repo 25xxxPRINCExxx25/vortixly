@@ -5795,6 +5795,8 @@ void main(){
   float edge=smoothstep(-.012-px,-.012,d);
   gl_FragColor=vec4(mix(c,vec3(1.),edge*.10),a);
 }`;
+  let mediaDirty = true;
+  const posters = new THREE.TextureLoader();
   const cards = VIDS.map((v, i) => {
     v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     v.setAttribute('webkit-playsinline', '');
@@ -5805,12 +5807,33 @@ void main(){
       vertexShader: vs, fragmentShader: fs, transparent: true, side: THREE.DoubleSide,
       uniforms: { map: { value: tex }, cover: { value: new THREE.Vector2(1, 1) }, aspect: { value: CARD_W / CARD_H }, ready: { value: 0 }, radius: { value: .018 }, time: { value: 0 }, seed: { value: (i * 0.137) % 1 } }
     });
-    v.addEventListener('loadedmetadata', () => {
-      const va = v.videoWidth / v.videoHeight, ca = CARD_W / CARD_H;
+    const setMedia = (map, w, h) => {
+      if (!w || !h) return;
+      const va = w / h, ca = CARD_W / CARD_H;
+      mat.uniforms.map.value = map;
       mat.uniforms.cover.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
+      mat.uniforms.ready.value = 1;
+      mediaDirty = true;
+    };
+    let videoShown = false, lastFrame = -1;
+    posters.load(v.poster, poster => {
+      if (!videoShown) setMedia(poster, poster.image.naturalWidth, poster.image.naturalHeight);
     });
-    v.addEventListener('loadeddata', () => { mat.uniforms.ready.value = 1; });
-    v.addEventListener('playing', () => { mat.uniforms.ready.value = 1; });
+    const showFrame = t => {
+      if (v.paused || v.readyState < 2 || t <= 0 || t === lastFrame) return;
+      lastFrame = t;
+      videoShown = true;
+      setMedia(tex, v.videoWidth, v.videoHeight);
+    };
+    if ('requestVideoFrameCallback' in v) {
+      const onFrame = (_, frame) => {
+        showFrame(frame.mediaTime);
+        v.requestVideoFrameCallback(onFrame);
+      };
+      v.requestVideoFrameCallback(onFrame);
+    } else {
+      v.addEventListener('timeupdate', () => showFrame(v.currentTime));
+    }
     const src = v.getAttribute('data-src');
     if (src && !v.src) { v.preload = 'auto'; v.src = src; v.load(); }
     const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh);
@@ -5925,7 +5948,12 @@ void main(){
       } else { c.mesh.visible = false; c.rect = null; }
       const pa = c.geo.attributes.position;
       const hot = c.mesh.visible && pa.getZ(0) > -10 * REEL_SCALE && Math.abs(pa.getX(0)) < 10;
-      if (hot) { if (v.paused) v.play().catch(() => {}); }
+      if (hot) {
+        if (v.paused && !c.playPending && !c.playDenied) {
+          c.playPending = true;
+          v.play().catch(error => { if (error.name === 'NotAllowedError' || error.name === 'NotSupportedError') c.playDenied = true; }).finally(() => { c.playPending = false; });
+        }
+      }
       else if (!v.paused) v.pause();
     }
     const gop = span(pp, GRID_IN, GRID_FULL);
@@ -5937,6 +5965,7 @@ void main(){
       lastGridOp = gop;
     }
     renderer.render(scene, camera);
+    mediaDirty = false;
     lastP = pp; window.__vxswP = pp; window.__vxswT = target;
   }
 
@@ -5947,7 +5976,7 @@ void main(){
     if (destroyed) return;
     p += (target - p) * .09;
     if (Math.abs(target - p) < .00005) p = target;
-    if (live && p !== lastP) render();
+    if (live && (p !== lastP || (mediaDirty && p < GRID_FULL))) render();
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
