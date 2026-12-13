@@ -3907,6 +3907,27 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
   .vxsw__eyebrow{font-size:17px}
 }
 
+
+/* ===== phones: short scroll pass (ribbon) that lands in the grid ===== */
+@media (max-width:760px){
+  .vxsw--pass .vxsw__track{height:200vh}
+  .vxsw--pass .vxsw__stage{position:sticky;top:0;height:100svh;overflow:hidden;padding:0}
+  .vxsw--pass .vxsw__gl,.vxsw--pass .vxsw__cap,.vxsw--pass .vxsw__rule,.vxsw--pass .vxsw__cross,
+  .vxsw--pass .vxsw__glow,.vxsw--pass .vxsw__strip,.vxsw--pass .vxsw__hint{display:none!important}
+  .vxsw--pass .vxsw__top{position:absolute;left:0;right:0;top:0;padding:18px 18px 0;z-index:6}
+  .vxsw--pass .vxsw__eyebrow{font-size:17px}
+  .vxsw--pass .vxsw__title{position:absolute;left:18px;right:18px;top:52px;transform:none;text-align:left;
+    margin:0;font-size:clamp(26px,8.6vw,38px);line-height:1.02;z-index:5}
+  .vxsw--pass .vxsw__title span{white-space:normal;transform:none!important}
+  .vxsw--pass .vxsw__grid{position:absolute;inset:0;left:0;top:0;transform:none;display:block;opacity:1;pointer-events:auto;z-index:4}
+  .vxsw--pass .vxsw__card{position:absolute;left:0;top:0;transform-origin:center center;border-radius:10px;
+    will-change:transform,opacity;box-shadow:0 24px 48px -22px rgba(0,0,0,.85)}
+  .vxsw--pass .vxsw__foot{padding:7px 9px;font-size:9.5px}
+  .vxsw--pass .vxsw__host{padding:6px 8px;font-size:7.5px}
+  .vxsw--pass .vxsw__lede{position:absolute;left:18px;right:18px;bottom:14px;margin:0;max-width:none;
+    font-size:10.5px;line-height:1.35;z-index:6}
+}
+
 </style>
 <script type="module" id="vxsw-js">
 /* ===== Our Work — Vante-style 3D ribbon (section-scoped, vanilla module) ===== */
@@ -3933,7 +3954,8 @@ const conn = navigator.connection || {};
 function goStatic(why) { window.__vxswWhy = why || 'direct'; console.error('VXSW static:', why); wrap.classList.add('vxsw--static'); }
 
 const PHONE = matchMedia('(max-width: 760px)').matches;
-if (reduce.matches || conn.saveData || PHONE) { goStatic('reduced-or-savedata-or-phone reduce=' + reduce.matches + ' saveData=' + conn.saveData + ' phone=' + PHONE); }
+if (reduce.matches || conn.saveData) { goStatic('reduced-or-savedata reduce=' + reduce.matches + ' saveData=' + conn.saveData); }
+else if (PHONE) { mobilePass(); }
 else {
   let started = false;
   const boot = () => { if (started) return; started = true; init().catch(e => goStatic('init: ' + (e && e.message))); };
@@ -3942,6 +3964,86 @@ else {
     io.observe(track);
   } else { addEventListener('scroll', boot, { once: true, passive: true }); }
   reduce.addEventListener('change', () => { if (reduce.matches) location.reload(); });
+}
+
+
+/* ===== phones: compressed scroll pass — cards cross the frame, then land in the grid ===== */
+function mobilePass() {
+  wrap.classList.add('vxsw--pass');
+  const cards = [...gridEl.querySelectorAll('.vxsw__card')];
+  const vids = cards.map(c => c.querySelector('video'));
+  const PASS_END = .66, STEP = .074, WIN = .205;
+  let W = 0, H = 0, trackTop = 0, trackH = 0, baseW = 0, baseH = 0, slots = [], raf = 0, lastP = -1, liveIdx = -1;
+
+  const out = t => 1 - (1 - t) ** 3;
+
+  function measure() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    baseW = Math.min(W * .92, 400); baseH = H * .60;
+    cards.forEach(el => { el.style.width = baseW + 'px'; el.style.height = baseH + 'px'; });
+    const pad = 14, gap = 8, cols = 2;
+    const gw = (W - pad * 2 - gap * (cols - 1)) / cols, gh = gw * 1.32 / 2.1;
+    const rows = Math.ceil(cards.length / cols), totalH = rows * gh + (rows - 1) * gap;
+    const startY = (H - totalH) / 2 + H * .035;
+    slots = cards.map((_, k) => ({
+      x: pad + (k % cols) * (gw + gap) + gw / 2,
+      y: startY + Math.floor(k / cols) * (gh + gap) + gh / 2,
+      w: gw, h: gh
+    }));
+    trackH = track.offsetHeight;
+    trackTop = track.getBoundingClientRect().top + scrollY;
+  }
+
+  function passPos(k, p) {
+    const t = clamp((p * .94 + .10 - k * STEP) / WIN, 0, 1);
+    const bell = Math.sin(Math.PI * t);
+    return {
+      t,
+      x: W / 2 + (.5 - t) * W * 1.16,
+      y: H * .545 + (t - .5) * H * .045 - bell * H * .012,
+      r: (t - .5) * 34,
+      s: .74 + .26 * bell,
+      o: clamp(bell * 3.2)
+    };
+  }
+
+  function render() {
+    raf = 0;
+    const p = clamp((scrollY - trackTop) / Math.max(1, trackH - H));
+    if (Math.abs(p - lastP) < .0004) return;
+    lastP = p;
+    const land = out(clamp((p - PASS_END) / (1 - PASS_END)));
+    let centre = -1, centreD = 9;
+    cards.forEach((el, k) => {
+      const a = passPos(k, Math.min(p, PASS_END));
+      const e = out(clamp((p - PASS_END - k * .012) / Math.max(.12, 1 - PASS_END - .12)));
+      const g = slots[k];
+      const x = mix(a.x, g.x, e), y = mix(a.y, g.y, e);
+      const w = mix(baseW * a.s, g.w, e), h = mix(baseH * a.s, g.h, e);
+      const r = mix(a.r, 0, e), o = mix(a.o, 1, e);
+      el.style.width = w.toFixed(1) + 'px';
+      el.style.height = h.toFixed(1) + 'px';
+      el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px,0) rotateY(${r.toFixed(2)}deg)`;
+      el.style.opacity = o.toFixed(3);
+      el.style.zIndex = String(100 + Math.round((1 - e) * 40 + a.s * 30));
+      const d = Math.abs(a.t - .5);
+      if (d < centreD) { centreD = d; centre = k; }
+    });
+    document.documentElement.style.setProperty('--vxswp', p.toFixed(3));
+  }
+
+  const kick = () => { if (!raf) raf = requestAnimationFrame(render); };
+  function refresh() { measure(); lastP = -1; render(); }
+
+  measure(); render();
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', refresh);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+  setTimeout(refresh, 700);
+
+  /* test hook: jump to a progress point */
+  window.__vxswJump = p => { scrollTo(0, trackTop + p * (trackH - H)); render(); };
+  window.__vxswWhy = 'mobile-pass';
 }
 
 async function init() {
