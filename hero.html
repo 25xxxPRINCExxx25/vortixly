@@ -469,7 +469,7 @@ html[data-theme="dark"] #topBg .topBg__veil{
 
 /* ---------------- close panel ---------------- */
 #close{
-  position:absolute;inset:0;z-index:8;background:var(--ink);
+  position:absolute;inset:0;z-index:8;background:#0d1017;
   opacity:0;pointer-events:none;overflow:hidden;
   transition:opacity .18s ease;
 }
@@ -495,7 +495,7 @@ html[data-theme="dark"] #topBg .topBg__veil{
 #track .stk{
   display:inline-flex;align-items:center;
   font-family:Inter,sans-serif;font-size:calc(var(--tfs) * .3);font-weight:600;
-  letter-spacing:-.005em;color:var(--ink);
+  letter-spacing:-.005em;color:#14213d;
   padding:.40em .78em .40em .46em;border-radius:.20em;margin:0 .42em;
   background:#e8ebf3;box-shadow:0 .1em .3em rgba(0,0,0,.28);
 }
@@ -616,7 +616,7 @@ html[data-theme="dark"] #topBg .topBg__veil{
 #closeBg img{display:block;width:100%;height:100%;object-fit:cover}
 #closeBg::after{
   content:"";position:absolute;inset:0;
-  background:radial-gradient(115% 95% at 50% 46%,rgba(20,33,61,.62),rgba(20,33,61,.88));
+  background:radial-gradient(115% 95% at 50% 46%,rgba(11,14,19,.68),rgba(11,14,19,.9));
 }
 
 @media (max-width:819px){
@@ -651,6 +651,37 @@ body.hero--bg .vx-wm__red{color:#ff8290}
 .card.svc{box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 1px rgba(230,57,70,.3)}
 .bgchip{box-shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
 .chip{box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.14)}
+/* ---- brand colour in the type ---- */
+#hero h1 .wd{display:inline-block}
+#hero h1 .wd.acc{
+  color:#ff8290;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;
+  letter-spacing:-.012em;
+}
+#hero .sub .acc{color:#ff8290;font-weight:600}
+#process .p-h .w:last-child{
+  color:#ff8290;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;letter-spacing:-.01em;
+}
+/* ---- scroll-driven text sequence over the video ---- */
+.frame__words{position:absolute;inset:0;z-index:5;pointer-events:none}
+.frame__words .fwset{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:0 8% 11%;
+  display:flex;flex-direction:column;gap:.05em;
+  opacity:0;will-change:opacity,transform;
+}
+.frame__words .fwl{
+  font-family:Geist,Inter,sans-serif;font-weight:600;
+  font-size:clamp(19px,3.05vw,46px);line-height:1.06;letter-spacing:-.03em;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.55),0 10px 34px rgba(0,0,0,.6);
+}
+.frame__words .fwl.acc{
+  color:#ff8290;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;letter-spacing:-.01em;
+}
+@media (max-width:819px){
+  .frame__words .fwset{padding:0 7% 10%}
+  .frame__words .fwl{font-size:clamp(16px,4.5vw,26px);line-height:1.08}
+}
+
 </style>
 </head>
 <body class="hero--bg">
@@ -764,10 +795,10 @@ body.hero--bg .vx-wm__red{color:#ff8290}
   <header id="hero">
     <div class="chips" id="chips" aria-hidden="true"></div>
     <h1 aria-label="Digital marketing that brings customers.">
-      <span class="ln g" data-line="Digital marketing"></span>
-      <span class="ln k" data-line="that brings customers."></span>
+      <span class="ln g" data-line="Digital marketing" data-red="marketing"></span>
+      <span class="ln k" data-line="that brings customers." data-red="customers."></span>
     </h1>
-    <p class="sub" id="heroSub">Ads, SEO, social and websites for brands that need customers, not just clicks. Built in Delhi, shipped worldwide.</p>
+    <p class="sub" id="heroSub">Ads, SEO, social and websites for brands that need customers, <span class="acc">not just clicks</span>. Built in Delhi, shipped worldwide.</p>
     <div class="cta-row" id="heroCta">
       <a class="pill" href="https://wa.me/919519612921">Start a project
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -798,9 +829,10 @@ body.hero--bg .vx-wm__red{color:#ff8290}
                  src="./3-vortixly-hero-background-dec13.mp4"></video>
           <div class="frame__scrim"></div>
           <div class="frame__cut" id="cutBar"></div>
-          <div class="frame__words">
-            <span class="fw">Built for people.</span>
-            <span class="fw">Read by machines.</span>
+          <div class="frame__words" id="frameWords">
+            <div class="fwset"><span class="fwl">One studio,</span><span class="fwl acc">start to finish.</span></div>
+            <div class="fwset"><span class="fwl">Websites, ads and search</span><span class="fwl acc">that bring customers.</span></div>
+            <div class="fwset"><span class="fwl">Built for people.</span><span class="fwl acc">Read by machines.</span></div>
           </div>
         </div>
         <div class="frame__edge" id="frameEdge"></div>
@@ -865,14 +897,18 @@ body.hero--bg .vx-wm__red{color:#ff8290}
   var chars = [];
   Array.prototype.forEach.call(hero.querySelectorAll("h1 .ln"), function(ln){
     var text = ln.getAttribute("data-line");
-    ln.removeAttribute("data-line");
-    for(var i=0;i<text.length;i++){
-      var ch = text.charAt(i);
-      var s = document.createElement("span");
-      if(ch===" "){ s.className="sp"; }
-      else { s.className="ch"; s.textContent=ch; chars.push(s); }
-      ln.appendChild(s);
-    }
+    var redWords = (ln.getAttribute("data-red")||"").split(",").map(function(v){return v.trim();}).filter(Boolean);
+    ln.removeAttribute("data-line"); ln.removeAttribute("data-red");
+    text.split(" ").forEach(function(word, wi){
+      if(wi > 0){ var sp = document.createElement("span"); sp.className="sp"; ln.appendChild(sp); }
+      var w = document.createElement("span");
+      w.className = "wd" + (redWords.indexOf(word) >= 0 ? " acc" : "");
+      for(var i=0;i<word.length;i++){
+        var s = document.createElement("span");
+        s.className="ch"; s.textContent=word.charAt(i); chars.push(s); w.appendChild(s);
+      }
+      ln.appendChild(w);
+    });
   });
 
   /* ---------- hero chips ---------- */
@@ -996,6 +1032,9 @@ body.hero--bg .vx-wm__red{color:#ff8290}
   var track   = document.getElementById("track");
   var sub     = document.getElementById("heroSub");
   var heroCta = document.getElementById("heroCta");
+  var scrimEl2 = document.querySelector(".frame__scrim");
+  var FW_SETS = Array.prototype.slice.call(document.querySelectorAll("#frameWords .fwset"));
+  var FW_WIN = [[.635,.745],[.745,.835],[.835,.902]];
 
   camEl.querySelector("img").src = CAM_SRC;
 
@@ -1304,8 +1343,19 @@ body.hero--bg .vx-wm__red{color:#ff8290}
       video.pause();
     }
 
-    /* words on the video */
-    if(e > .9) frame.classList.add("words"); else frame.classList.remove("words");
+    /* scroll-driven text sequence over the video */
+    for(var wi=0;wi<FW_SETS.length;wi++){
+      var w0=FW_WIN[wi][0], w1=FW_WIN[wi][1], o=0, ty=0;
+      if(p >= w0){
+        var u = clamp((p - w0) / (w1 - w0), 0, 1);
+        var lastSet = (wi === FW_SETS.length-1);
+        o = clamp(u / .22, 0, 1) * (lastSet ? (u > .86 ? clamp((1-u) / .14, 0, 1) : 1) : clamp((1-u) / .18, 0, 1));
+        ty = lastSet ? lerp(26, 0, clamp(u/.5,0,1)) : lerp(26, -16, u);
+      }
+      FW_SETS[wi].style.opacity = o.toFixed(3);
+      FW_SETS[wi].style.transform = "translate3d(0," + ty.toFixed(1) + "px,0)";
+    }
+    scrimEl2.style.opacity = (p > .56 && p < .905) ? "1" : "0";
 
     /* close panel */
     co = p >= .902 ? 1 : 0;
