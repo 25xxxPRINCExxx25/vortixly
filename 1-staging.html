@@ -214,7 +214,7 @@ body.nav-open{overflow:hidden}
   linear-gradient(180deg,rgba(8,12,24,.86) 0%,rgba(8,12,24,.64) 38%,rgba(8,12,24,.7) 70%,rgba(8,12,24,.94) 100%)}
 .hero__inner{position:relative;z-index:2;width:100%;max-width:900px;margin:0 auto;padding:132px var(--pad) 88px;text-align:center;color:#fff}
 .hero h1{color:#fff;max-width:19ch;margin:0 auto}
-.hero h1 .dim{color:rgba(255,255,255,.58)}
+.hero h1 .dim{color:#fff}
 .hero__sub{margin:22px auto 0;max-width:52ch;font-size:clamp(1rem,1.35vw,1.16rem);line-height:1.55;color:rgba(255,255,255,.8)}
 .hero__ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:34px}
 .hero__note{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:30px;font-size:.85rem;color:rgba(255,255,255,.66)}
@@ -262,22 +262,51 @@ body.nav-open{overflow:hidden}
 .cases{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .case{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);transition:box-shadow .25s ease,transform .25s ease}
 .case:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
-.case__shot{position:relative;aspect-ratio:16/10;background:linear-gradient(180deg,#eef0f4 0%,#e2e5ec 100%);border-bottom:1px solid var(--line);overflow:hidden}
-.mock{position:absolute;left:11%;right:11%;top:13%;bottom:0;display:flex;flex-direction:column;background:#fff;border-radius:9px 9px 0 0;box-shadow:0 18px 34px -20px rgba(20,33,61,.5);overflow:hidden}
-.mock__chrome{display:flex;align-items:center;gap:4px;height:15px;padding:0 8px;background:#f1f2f6;flex:none}
-.mock__chrome i{width:4px;height:4px;border-radius:50%;background:#ccd1d9}
-.mock__body{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;padding:10px 12px 12px}
-.mock__nav{display:flex;align-items:center;gap:6px}
-.mock__brand{width:34px;height:6px;border-radius:3px;background:var(--acc,#14213d)}
-.mock__links{display:flex;gap:5px;margin-left:auto}
-.mock__links i{width:15px;height:3px;border-radius:2px;background:#d8dbe2}
-.mock__cta{width:26px;height:9px;border-radius:5px;background:var(--acc,#14213d)}
-.mock__h1{height:7px;border-radius:3px;background:#232c40;width:76%}
-.mock__h1.b{width:52%}
-.mock__p{height:3px;border-radius:2px;background:#e0e3e9;width:64%}
-.mock__btn{width:34px;height:10px;border-radius:5px;background:var(--acc,#14213d)}
-.mock__cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
-.mock__cards i{height:24px;border-radius:5px;background:#f2f3f7;border:1px solid #e8eaf0}
+.case__shot{position:relative;aspect-ratio:4/3;background:linear-gradient(180deg,#eef0f4 0%,#e0e4eb 100%);border-bottom:1px solid var(--line);overflow:hidden}
+
+/* three mini sites drawn in CSS, one per industry */
+.mock{position:absolute;left:6.5%;right:6.5%;top:8%;bottom:0;display:flex;flex-direction:column;background:#fff;border-radius:8px 8px 0 0;box-shadow:0 18px 34px -20px rgba(20,33,61,.5);overflow:hidden;font-family:var(--font-body);font-size:6px;line-height:1.3}
+.mock__bar{display:flex;align-items:center;gap:3px;height:13px;padding:0 6px;background:#f2f3f7;border-bottom:1px solid #e7e9ef;flex:none}
+.mock__bar i{width:3px;height:3px;border-radius:50%;background:#ccd1d9}
+.mock__url{margin-left:4px;font-size:4.8px;color:#5a6270;letter-spacing:0}
+.mock__screen{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:5px;padding:6px 7px}
+.mock__nav{display:flex;align-items:center;gap:6px;font-size:5px;color:#5a6270;white-space:nowrap}
+.mock__nav b{margin-right:auto;font-size:6.6px;color:#101a2e;letter-spacing:-.02em;font-weight:600}
+.mock__pill{background:#c2410c;color:#fff;border-radius:99px;padding:2.5px 6px;font-size:5px;font-weight:600;white-space:nowrap;margin-left:auto}
+.mock__split{display:grid;grid-template-columns:1.1fr .9fr;gap:7px;align-items:center;flex:0 0 auto;min-height:0}
+.mock__copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mock__copy strong{font-size:8.6px;line-height:1.14;letter-spacing:-.03em;color:#0f1a2c;font-weight:600}
+.mock__copy em{font-style:normal;font-size:5px;color:#5a6270;letter-spacing:0}
+.mock__btn{align-self:flex-start;margin-top:2px;background:var(--acc);color:#fff;border-radius:4px;padding:3px 6px;font-size:5px;font-weight:600}
+.mock__photo{height:58px;min-height:0;border-radius:5px;position:relative;overflow:hidden;background:linear-gradient(150deg,#cdeef2 0%,#7fc4cd 55%,#3f8e9c 100%)}
+.mock__photo::after{content:"";position:absolute;left:-12%;right:-12%;bottom:-32%;height:74%;border-radius:50% 50% 0 0;background:rgba(255,255,255,.38)}
+.mock__photo--teeth::before{content:"";position:absolute;left:22%;top:18%;width:26%;height:26%;border-radius:50%;background:rgba(255,255,255,.85)}
+.mock__tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.mock__tiles span{background:#f4f7f8;border:1px solid #e3e9ec;border-radius:3px;padding:4px 3px;font-size:4.6px;color:#5c6a72;text-align:center;white-space:nowrap}
+/* hvac: dark, numbers first */
+.mock__screen--dark{background:#0e1a2b;color:#fff}
+.mock__screen--dark .mock__nav{color:rgba(255,255,255,.6)}
+.mock__screen--dark .mock__nav b{color:#fff}
+.mock__h{font-size:9.4px;line-height:1.1;letter-spacing:-.03em;color:#fff;font-weight:600}
+.mock__h em{font-style:normal;color:#ff8a4c}
+.mock__statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.mock__statrow span{display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.08);border-radius:4px;padding:4px;font-size:4.4px;color:rgba(255,255,255,.6)}
+.mock__statrow b{font-size:6.8px;color:#fff;letter-spacing:-.02em}
+.mock__reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.mock__reviews span{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:3px 4px;font-size:4.2px;color:rgba(255,255,255,.72);white-space:nowrap}
+.mock__reviews i{font-style:normal;color:#ffb02e;letter-spacing:.04em}
+/* law: editorial */
+.mock--law .mock__copy strong{font-family:var(--font-accent);font-size:9.2px;font-weight:400;letter-spacing:-.005em;line-height:1.12}
+.mock__side{display:flex;flex-direction:column;gap:3px;border-left:1px solid #e7e9ef;padding-left:6px;min-width:0}
+.mock__side-h{font-size:4.4px;letter-spacing:.09em;text-transform:uppercase;color:#5a6270}
+.mock__side span{font-size:4.8px;color:#4a5468;border-bottom:1px solid #f0f1f5;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock__side span:last-child{border-bottom:0}
+.mock__form{display:flex;gap:3px}
+.mock__band{display:flex;gap:4px;flex-wrap:wrap}
+.mock__band span{background:#f1f7f8;border:1px solid #e1edef;border-radius:99px;padding:2px 5px;font-size:4.4px;color:#4f6b70;white-space:nowrap}
+.mock__p{font-size:4.6px;color:#6b7488;line-height:1.45}
+.mock__form span{flex:1;border:1px solid #e7e9ef;border-radius:3px;padding:3px 4px;font-size:4.4px;color:#5f6774;background:#fafbfc;white-space:nowrap;overflow:hidden}
+.mock__form b{background:var(--acc);color:#fff;border-radius:3px;padding:3px 6px;font-size:4.4px;font-weight:600}
 .case__body{display:flex;flex-direction:column;gap:12px;padding:20px 22px 22px;flex:1}
 .case__meta{margin:0;font-size:.8rem;color:var(--mute)}
 .case__row{margin:0;font-size:.9rem;color:var(--sub);line-height:1.5}
@@ -650,12 +679,20 @@ textarea.in{min-height:112px;resize:vertical}
     <div class="cases" data-sample="true">
       <article class="case">
         <div class="case__shot">
-          <div class="mock" style="--acc:#1f6feb" aria-hidden="true">
-            <div class="mock__chrome"><i></i><i></i><i></i></div>
-            <div class="mock__body">
-              <div class="mock__nav"><span class="mock__brand"></span><span class="mock__links"><i></i><i></i><i></i></span><span class="mock__cta"></span></div>
-              <span class="mock__h1"></span><span class="mock__h1 b"></span><span class="mock__p"></span><span class="mock__btn"></span>
-              <div class="mock__cards"><i></i><i></i><i></i></div>
+          <div class="mock" style="--acc:#0e7490" aria-hidden="true">
+            <div class="mock__bar"><i></i><i></i><i></i><span class="mock__url">maplestreetdental.com</span></div>
+            <div class="mock__screen">
+              <div class="mock__nav"><b>Maple Street</b><span>Services</span><span>Insurance</span><span class="mock__pill">Book a visit</span></div>
+              <div class="mock__split">
+                <div class="mock__copy">
+                  <strong>Dentistry that fits your week</strong>
+                  <em>Same-week appointments in Austin</em>
+                  <span class="mock__btn">Book online</span>
+                </div>
+                <div class="mock__photo mock__photo--teeth"></div>
+              </div>
+              <div class="mock__band"><span>Same-week visits</span><span>Most insurance</span><span>5.0 on Google</span></div>
+              <div class="mock__tiles"><span>Cleanings</span><span>Whitening</span><span>Emergency</span></div>
             </div>
           </div>
         </div>
@@ -674,12 +711,13 @@ textarea.in{min-height:112px;resize:vertical}
 
       <article class="case">
         <div class="case__shot">
-          <div class="mock" style="--acc:#0f9d58" aria-hidden="true">
-            <div class="mock__chrome"><i></i><i></i><i></i></div>
-            <div class="mock__body">
-              <div class="mock__nav"><span class="mock__brand"></span><span class="mock__links"><i></i><i></i><i></i></span><span class="mock__cta"></span></div>
-              <span class="mock__h1"></span><span class="mock__h1 b"></span><span class="mock__p"></span><span class="mock__btn"></span>
-              <div class="mock__cards"><i></i><i></i><i></i></div>
+          <div class="mock" style="--acc:#ea580c" aria-hidden="true">
+            <div class="mock__bar"><i></i><i></i><i></i><span class="mock__url">ridgelineair.com</span></div>
+            <div class="mock__screen mock__screen--dark">
+              <div class="mock__nav"><b>RIDGELINE</b><span>Repair</span><span>Install</span><span class="mock__pill">Call now</span></div>
+              <p class="mock__h">AC out? <em>We are there today.</em></p>
+              <div class="mock__reviews"><span><i>&#9733;&#9733;&#9733;&#9733;&#9733;</i> Fixed in an hour</span><span><i>&#9733;&#9733;&#9733;&#9733;&#9733;</i> Fair price</span><span><i>&#9733;&#9733;&#9733;&#9733;&#9733;</i> Same day</span></div>
+              <div class="mock__statrow"><span><b>24/7</b>emergency line</span><span><b>90 min</b>avg arrival</span><span><b>4.9</b>420 reviews</span></div>
             </div>
           </div>
         </div>
@@ -698,12 +736,25 @@ textarea.in{min-height:112px;resize:vertical}
 
       <article class="case">
         <div class="case__shot">
-          <div class="mock" style="--acc:#7b5cf0" aria-hidden="true">
-            <div class="mock__chrome"><i></i><i></i><i></i></div>
-            <div class="mock__body">
-              <div class="mock__nav"><span class="mock__brand"></span><span class="mock__links"><i></i><i></i><i></i></span><span class="mock__cta"></span></div>
-              <span class="mock__h1"></span><span class="mock__h1 b"></span><span class="mock__p"></span><span class="mock__btn"></span>
-              <div class="mock__cards"><i></i><i></i><i></i></div>
+          <div class="mock mock--law" style="--acc:#6d28d9" aria-hidden="true">
+            <div class="mock__bar"><i></i><i></i><i></i><span class="mock__url">harlowfinch.law</span></div>
+            <div class="mock__screen">
+              <div class="mock__nav"><b>Harlow &amp; Finch</b><span>Practice</span><span>People</span><span class="mock__pill">Free consult</span></div>
+              <div class="mock__split">
+                <div class="mock__copy">
+                  <strong>Employment disputes, handled quietly.</strong>
+                  <em>Portland, Oregon</em>
+                  <span class="mock__btn">Request a consult</span>
+                </div>
+                <div class="mock__side">
+                  <span class="mock__side-h">Practice areas</span>
+                  <span>Wrongful termination</span>
+                  <span>Severance review</span>
+                  <span>Workplace claims</span>
+                </div>
+              </div>
+              <p class="mock__p">We represent employees and small firms across Oregon in severance, termination and workplace disputes.</p>
+              <div class="mock__form"><span>Name</span><span>Email</span><b>Request</b></div>
             </div>
           </div>
         </div>
