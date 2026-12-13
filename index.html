@@ -1160,6 +1160,53 @@ textarea.lc-in{min-height:88px;resize:none;line-height:1.5}
   .hero--bg .hero-cta-arrow svg{width:19px;height:19px}
 }
 </style>
+
+<style id="cfq-code-restyle">
+/* FAQ code layer: reads as a real editor panel behind the questions */
+.cfq-code{
+  opacity:1;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  font-size:12.5px;line-height:2.05;
+  background:
+    linear-gradient(180deg,rgba(20,33,61,.055),rgba(20,33,61,.015) 45%,rgba(20,33,61,.055)),
+    repeating-linear-gradient(90deg,rgba(20,33,61,.05) 0 1px,transparent 1px 64px);
+  border-top:1px solid rgba(20,33,61,.12);
+  border-bottom:1px solid rgba(20,33,61,.12);
+}
+.cfq-code__col{
+  width:clamp(150px,calc(50% - 330px),470px);
+  padding-block:10px;
+  border-inline:1px solid rgba(20,33,61,.09);
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.25));
+  box-shadow:inset 0 0 40px rgba(20,33,61,.045);
+}
+.cfq-code__col--l{padding-left:clamp(10px,1.4vw,26px)}
+.cfq-code__col--r{padding-right:clamp(10px,1.4vw,26px)}
+.cfq-code__run{counter-reset:cfqln}
+.cfq-code__ln{counter-increment:cfqln;color:rgba(20,33,61,.62)}
+.cfq-code__ln::before{
+  content:counter(cfqln);
+  display:inline-block;width:2.1em;margin-right:1em;
+  text-align:right;color:rgba(20,33,61,.26);
+  font-variant-numeric:tabular-nums;
+}
+.cfq-code .tk-k{color:#e63946;font-weight:600}
+.cfq-code .tk-s{color:#4a7c59}
+.cfq-code .tk-c{color:#6e6a63;font-style:italic}
+.cfq-code .tk-p{color:#14213d;opacity:.82}
+.cfq-code .tk-t{color:#5a6b8c}
+@media (max-width:1023px){
+  .cfq-code{display:block;opacity:.22;font-size:10px;line-height:1.95;
+    background:linear-gradient(180deg,rgba(20,33,61,.04),rgba(20,33,61,.01) 50%,rgba(20,33,61,.04));
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 72%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 72%,transparent 100%)}
+  .cfq-code__col{width:calc(50% - 46px);border-inline:0;box-shadow:none;background:none;padding-block:6px}
+  .cfq-code__ln::before{width:1.7em;margin-right:.5em}
+}
+@media (prefers-reduced-motion:reduce){
+  .cfq-code__track{animation:none;transform:none}
+}
+</style>
 </head>
 <body>
 <section class="hero hero--bg">
