@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vortixly — Our Services, in orbit</title>
+<meta name="description" content="A 3D shelf of the services Vortixly builds: web, mobile, CRM, ERP, HRM, voice and growth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef1f6;--ink:#14213d;--mute:#6b7488;--line:rgba(20,33,61,.12);
+  --red:#c8201a;--navy:#14213d;
+  --spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.28;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#stage{position:fixed;inset:0;perspective:1900px;touch-action:none;overflow:hidden}
+
+/* ---------- chrome ---------- */
+.corner{position:fixed;z-index:6;font:500 11px/1.4 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.counter{left:26px;top:24px;display:flex;align-items:center;gap:9px;color:var(--ink)}
+.counter b{font-weight:600;letter-spacing:.02em}
+.counter i{width:6px;height:6px;border-radius:50%;background:var(--red);display:block}
+.hints{left:26px;bottom:24px}
+.switch{right:26px;bottom:22px;display:flex;gap:0;border:1px solid var(--line);border-radius:99px;padding:3px;background:rgba(255,255,255,.6)}
+.switch button{font:500 11px/1 'Inter',sans-serif;letter-spacing:.02em;border:0;background:transparent;color:var(--mute);padding:7px 13px;border-radius:99px;cursor:pointer}
+.switch button[aria-pressed="true"]{background:var(--navy);color:#fff}
+
+/* ---------- hero ---------- */
+.hero{position:fixed;left:0;right:0;top:0;z-index:5;pointer-events:none;text-align:center;padding-top:14vh;transition:transform .8s var(--out),opacity .5s}
+.hero .eyebrow{font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-bottom:18px}
+.hero h1{font-family:'Inter Tight',sans-serif;font-weight:500;font-size:clamp(40px,5.6vw,92px);line-height:1.02;letter-spacing:-.045em;margin:0 auto}
+.hero h1 span{display:block;overflow:hidden}
+.hero h1 span i{display:block;font-style:normal;transform:translateY(110%);transition:transform 1s var(--out)}
+.hero.in h1 span i{transform:translateY(0)}
+.hero p.sub{margin-top:18px;color:var(--mute);font-size:15px}
+.hero .cta{pointer-events:auto;margin-top:26px;display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:99px;background:var(--navy);color:#fff;font:500 13.5px/1 'Inter',sans-serif;border:0;cursor:pointer}
+.hero .cta svg{transition:transform .35s var(--spring)}
+.hero .cta:hover svg{transform:rotate(-45deg)}
+.chips{pointer-events:auto;display:flex;gap:8px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.chip{font:500 12.5px/1 'Inter',sans-serif;border:1px solid var(--line);background:rgba(255,255,255,.55);color:var(--ink);padding:9px 14px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
+.chip b{font-weight:600;opacity:.5;margin-left:5px}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip[aria-pressed="true"] b{opacity:.65}
+body.grid .hero{transform:translateY(-16vh) scale(.56);opacity:.9}
+body.focus .hero{opacity:0}
+
+/* ---------- the 3D hardcover ---------- */
+.book{position:absolute;left:0;top:0;width:var(--w);height:calc(var(--w) * 1.327);will-change:transform;transform-style:preserve-3d;cursor:grab}
+.book.dragging{cursor:grabbing;z-index:200!important}
+.b3d{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;left:50%;top:50%;transform-style:preserve-3d;backface-visibility:hidden}
+.front{width:100%;height:100%;margin-left:calc(var(--w) / -2);margin-top:calc(var(--w) * -0.6635);
+  transform:translateZ(calc(var(--d) / 2)) rotateY(calc(var(--open) * -158deg));transform-origin:left center;
+  border-radius:2px 5px 5px 2px;overflow:hidden;background:var(--cover)}
+.front .cv{position:absolute;inset:0;background:var(--cover)}
+.front .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.front .cv:after{content:"";position:absolute;left:3.2%;top:0;bottom:0;width:1.6%;
+  background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.06) 60%,rgba(0,0,0,.12))}
+.front .sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.9;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 70%);
+  transform:translateX(calc(var(--gx,0) * 1%))}
+.inside{width:100%;height:100%;margin-left:calc(var(--w) / -2);margin-top:calc(var(--w) * -0.6635);
+  transform:translateZ(calc(var(--d) / -2)) rotateY(calc(var(--open) * -158deg + 180deg));transform-origin:left center;
+  border-radius:2px 5px 5px 2px;background:var(--endpaper)}
+.page1{width:100%;height:100%;margin-left:calc(var(--w) / -2);margin-top:calc(var(--w) * -0.6635);
+  transform:translateZ(calc(var(--d) / 2 - 1.5px));background:#fbf8f1;border-radius:2px 4px 4px 2px;
+  padding:7% 8% 7% 9%;display:flex;flex-direction:column;gap:.35em;
+  box-shadow:inset 14px 0 22px -18px rgba(0,0,0,.5);overflow:hidden}
+.page1 .cat{font:500 calc(var(--w) * .038)/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#9a958a}
+.page1 .ttl{font-family:'Inter Tight',sans-serif;font-weight:600;font-size:calc(var(--w) * .105);line-height:1.02;letter-spacing:-.02em;color:#1b1b1b}
+.page1 .note{font-size:calc(var(--w) * .042);line-height:1.35;color:#5c5850;margin-top:.4em}
+.page1 .by{margin-top:auto;font:500 calc(var(--w) * .04)/1.3 'Inter',sans-serif;color:#3a3833}
+.back{width:100%;height:100%;margin-left:calc(var(--w) / -2);margin-top:calc(var(--w) * -0.6635);
+  transform:rotateY(180deg) translateZ(calc(var(--d) / 2));border-radius:2px 5px 5px 2px;background:var(--spine)}
+.spine{width:var(--d);height:100%;margin-left:calc(var(--d) / -2);margin-top:calc(var(--w) * -0.6635);
+  transform:rotateY(-90deg) translateZ(calc(var(--w) / 2));background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 45%,rgba(0,0,0,.28)),var(--spine)}
+.edge{background:repeating-linear-gradient(90deg,#f7f4ec 0 1px,#e6e1d4 1px 2px)}
+.fore{width:var(--d);height:100%;margin-left:calc(var(--d) / -2);margin-top:calc(var(--w) * -0.6635);
+  transform:rotateY(90deg) translateZ(calc(var(--w) / 2))}
+.top{width:100%;height:var(--d);margin-left:calc(var(--w) / -2);margin-top:calc(var(--d) / -2);
+  transform:rotateX(90deg) translateZ(calc(var(--w) * 0.6635));background:repeating-linear-gradient(0deg,#f7f4ec 0 1px,#e6e1d4 1px 2px)}
+.bottom{width:100%;height:var(--d);margin-left:calc(var(--w) / -2);margin-top:calc(var(--d) / -2);
+  transform:rotateX(-90deg) translateZ(calc(var(--w) * 0.6635));background:repeating-linear-gradient(0deg,#f7f4ec 0 1px,#e6e1d4 1px 2px)}
+.shadow{position:absolute;left:50%;top:100%;width:80%;height:26px;margin-left:-40%;border-radius:50%;
+  background:rgba(20,33,61,.3);filter:blur(16px);transform:translateZ(-30px);opacity:.8}
+.tip{position:fixed;z-index:30;background:#14213d;color:#fff;padding:8px 11px;border-radius:8px;
+  font:500 11.5px/1.3 'Inter',sans-serif;pointer-events:none;opacity:0;transition:opacity .2s;transform:translate(12px,12px);white-space:nowrap}
+.tip b{font-weight:600}
+.tip span{display:block;opacity:.6;font-size:10.5px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#14213d;color:#fff;
+  padding:11px 18px;border-radius:99px;font:500 12.5px/1 'Inter',sans-serif;opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .45s var(--spring);z-index:40}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- focus panel ---------- */
+.panel{position:fixed;left:57%;top:50%;transform:translateY(-50%);width:min(430px,38vw);z-index:20;
+  opacity:0;pointer-events:none;transition:opacity .5s var(--out)}
+.panel .p-cat{font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.panel .p-cat em{font-style:normal;opacity:.5}
+.panel h2{font-family:'Inter Tight',sans-serif;font-weight:600;font-size:clamp(30px,3.6vw,54px);line-height:1.02;
+  letter-spacing:-.035em;margin:12px 0 8px}
+.panel .p-by{color:var(--mute);font-size:14px}
+.panel .p-meta{display:flex;gap:0;margin:22px 0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.panel .p-meta>div{flex:1;padding:12px 12px 12px 0}
+.panel .p-meta dt{font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.panel .p-meta dd{font:500 13.5px/1.3 'Inter',sans-serif;color:var(--ink)}
+.panel .p-note{font-size:14.5px;line-height:1.5;color:#3d465c}
+.panel .p-actions{display:flex;gap:10px;margin-top:22px}
+.btn-solid,.btn-line{font:500 13px/1 'Inter',sans-serif;height:44px;padding:0 20px;border-radius:99px;cursor:pointer}
+.btn-solid{background:var(--navy);color:#fff;border:1px solid var(--navy)}
+.btn-line{background:transparent;color:var(--ink);border:1px solid rgba(20,33,61,.35)}
+.btn-line.done{background:#177a4b;border-color:#177a4b;color:#fff}
+.p-close{position:fixed;left:24px;top:22px;width:42px;height:42px;border-radius:50%;border:0;background:var(--navy);
+  color:#fff;font-size:13px;cursor:pointer;z-index:25;opacity:0;pointer-events:none;transition:opacity .3s}
+.p-nav{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:8px;z-index:25;
+  opacity:0;pointer-events:none;transition:opacity .3s}
+.p-nav button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.8);
+  color:var(--ink);font-size:15px;cursor:pointer}
+body.focus .panel{opacity:1;pointer-events:auto}
+body.focus .p-close,body.focus .p-nav{opacity:1;pointer-events:auto}
+body.focus .hints{opacity:0}
+@media (max-width:760px){
+  .panel{left:0;right:0;top:auto;bottom:0;width:auto;transform:none;padding:20px 20px 26px;background:var(--paper);border-top:1px solid var(--line)}
+  .panel .p-note{display:none}
+  .panel h2{font-size:30px}
+  .p-nav{bottom:auto;top:50%;width:100%;justify-content:space-between;padding:0 12px;transform:translateY(-50%)}
+  .counter,.hints{display:none}
+  .hero{padding-top:9vh}
+  .switch{right:auto;left:50%;transform:translateX(-50%);bottom:16px}
+  .toast{bottom:80px}
+}
+
+.cv-t{position:absolute;left:8%;right:8%;bottom:13%;font-family:'Inter Tight',sans-serif;font-weight:600;
+  font-size:calc(var(--w)*.125);line-height:.98;letter-spacing:-.03em;color:var(--cvink,#f7f5f0);z-index:2}
+.cv-k{position:absolute;left:8%;top:7%;font:500 calc(var(--w)*.036)/1 'IBM Plex Mono',monospace;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--cvink,#f7f5f0);opacity:.7;z-index:2}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div class="corner counter"><i></i><b>7</b> services in orbit</div>
+<div class="corner hints">Drag to throw &middot; Scroll to spin &middot; Click to open</div>
+<div class="corner switch" role="group" aria-label="Layout">
+  <button id="btnOrbit" aria-pressed="true">Orbit</button>
+  <button id="btnGrid" aria-pressed="false">Shelf</button>
+</div>
+
+<header class="hero" id="hero">
+  <p class="eyebrow">What we do</p>
+  <h1><span><i>Software that runs</i></span><span><i>the whole business.</i></span></h1>
+  <p class="sub">Seven systems, one team. Pick one and open it.</p>
+  <button class="cta" id="cta">View the shelf
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11L11 3M11 3H5M11 3v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="chips" id="chips"></div>
+</header>
+
+<div class="tip" id="tip"><b></b><span></span></div>
+<div class="toast" id="toast"></div>
+
+<aside class="panel" id="panel" aria-hidden="true">
+  <p class="p-cat"><span id="pCat"></span> <em>&middot;</em> <span id="pYear"></span></p>
+  <h2 id="pTitle"></h2>
+  <p class="p-by" id="pBy"></p>
+  <dl class="p-meta"><div><dt>Scope</dt><dd id="pScope"></dd></div><div><dt>Stack</dt><dd id="pStack"></dd></div><div><dt>From</dt><dd id="pFrom"></dd></div></dl>
+  <p class="p-note" id="pNote"></p>
+  <div class="p-actions"><button class="btn-solid" id="pRead">Read sample</button><button class="btn-line" id="pShelf">Add to shelf</button></div>
+</aside>
+<button class="p-close" id="pClose" aria-label="Close">&#10005;</button>
+<div class="p-nav"><button id="pPrev" aria-label="Previous">&#8592;</button><button id="pNext" aria-label="Next">&#8594;</button></div>
+<script>
+const SV=[
+ {t:"CRM Development",tag:"One pipeline",cat:"Revenue",year:"2026",cover:"#14213d",spine:"#0e1830",end:"#c8201a",scope:"Pipeline, quotes, follow-ups",stack:"Web app + API",from:"4 weeks",note:"Every lead, quote and follow-up in one pipeline, so nothing sits unanswered in someone's inbox."},
+ {t:"ERP Development",tag:"Stock to accounts",cat:"Operations",year:"2026",cover:"#1f4a3a",spine:"#163629",end:"#efe6d4",scope:"Stock, orders, invoicing",stack:"Web + Postgres",from:"8 weeks",note:"Stock, orders and accounts that agree with each other, updated the moment something moves."},
+ {t:"Web Development",tag:"Fast by default",cat:"Product",year:"2026",cover:"#efe6d4",spine:"#cfccc4",end:"#1f4fd6",scope:"Marketing site + CMS",stack:"Static + edge",from:"3 weeks",note:"Sites that load in under a second on a mid-range phone and stay editable without a developer."},
+ {t:"Mobile App Development",tag:"Offline first",cat:"Product",year:"2026",cover:"#f26b1d",spine:"#c9520f",end:"#141414",scope:"iOS + Android",stack:"React Native",from:"6 weeks",note:"Apps that keep working in a basement, a warehouse or a village, then sync when the signal returns."},
+ {t:"HRM & Payroll",tag:"Attendance to salary",cat:"People",year:"2026",cover:"#c9b8ee",spine:"#a995d8",end:"#f7d23e",scope:"Attendance, leave, payroll",stack:"Web + API",from:"5 weeks",note:"Attendance, leave and salary in one place, so month-end is a button instead of a spreadsheet."},
+ {t:"AI Voice Assistant",tag:"Every call answered",cat:"Automation",year:"2026",cover:"#121212",spine:"#000000",end:"#d7ff3a",scope:"Inbound calls, booking",stack:"Speech + LLM",from:"4 weeks",note:"Answers the phone at 2am, books the slot, and hands the hard calls to a person with the context ready."},
+ {t:"SEO & Growth",tag:"Built for search",cat:"Growth",year:"2026",cover:"#1d4fd6",spine:"#153ba3",end:"#f4f1ea",scope:"Technical SEO + content",stack:"Crawl + analytics",from:"Ongoing",note:"Technical fixes first, then content that earns the ranking instead of buying it."}
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const stage=$('#stage'), hero=$('#hero'), tip=$('#tip'), toastEl=$('#toast');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=innerWidth,H=innerHeight,BW=0,BH=0,D=0;
+const books=[]; let mx=.5,my=.5,phase=0,phaseV=0,dragging=null,focusIdx=-1,mode='orbit',hoverIdx=-1;
+const K={x:120,y:120,z:140,rx:160,ry:160,rz:120,s:170,o:90,open:110};
+const Dm={x:17,y:17,z:20,rx:18,ry:18,rz:15,s:21,o:19,open:20};
+
+function size(){W=innerWidth;H=innerHeight;BW=W<760?Math.min(W*.30,140):Math.max(130,Math.min(W*.128,230));BH=BW*1.327;D=BW*.085;
+  books.forEach(b=>{b.el.style.setProperty('--w',BW+'px');b.el.style.setProperty('--d',D+'px');});}
+function build(){
+  SV.forEach((s,i)=>{
+    const el=document.createElement('article'); el.className='book'; el.dataset.i=i;
+    el.style.setProperty('--cover',s.cover); el.style.setProperty('--spine',s.spine); el.style.setProperty('--endpaper',s.end);
+    el.style.setProperty('--open',0);
+    const h=s.cover.replace('#',''), lum=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;
+    el.style.setProperty('--cvink', lum>.6 ? '#14213d' : '#f7f5f0');
+    el.innerHTML=`<div class="b3d">
+      <div class="face page1"><span class="cat">${s.cat}</span><span class="ttl">${s.t}</span><span class="note">${s.note}</span><span class="by">Vortixly &middot; ${s.year}</span></div>
+      <div class="face back"></div><div class="face spine"></div><div class="face fore edge"></div>
+      <div class="face top edge"></div><div class="face bottom edge"></div>
+      <div class="face front"><div class="cv" style="background:${s.cover}"><span class="cv-t">${s.t}</span><span class="cv-k">${s.cat}</span></div><div class="sheen"></div></div>
+      <div class="face inside"></div></div><div class="shadow"></div>`;
+    stage.appendChild(el);
+    const b={i,el,s,seed:Math.sin(i*91.7)*.5+.5,x:W/2,y:H/2,z:0,rx:0,ry:0,rz:0,s:.15,o:0,open:0,vx:0,vy:0,vz:0,vrx:0,vry:0,vrz:0,vs:0,vo:0,vopen:0,tilt:[-16,12,-8,15,-13,9,-18,11,-6,17,-12,7][i]||0};
+    b.base={...b}; books.push(b);
+  });
+  size();
+  books.forEach((b,i)=>setTimeout(()=>{b.vo=2;b.vs=.6;},reduce?0:250+i*70));
+}
+/* ---- orbit path: superellipse, arc-length parameterised ---- */
+let path=[],pathLen=0;
+function buildPath(){
+  const mob=W<760, cx=W/2, cy=H*(mob?.66:.53), ax=W*(mob?.44:.42), ay=H*(mob?.26:.43), N=720, pts=[];
+  for(let i=0;i<N;i++){const t=i/N*Math.PI*2, c=Math.cos(t), sn=Math.sin(t);
+    pts.push([cx+Math.sign(c)*Math.pow(Math.abs(c),.5)*ax, cy+Math.sign(sn)*Math.pow(Math.abs(sn),.5)*ay]);}
+  path=pts; pathLen=N;
+}
+function atPath(u){const i=Math.floor(((u%1)+1)%1*pathLen)%pathLen;return path[i];}
+
+
+function update(dt,t){
+  const anyFocus=focusIdx>=0;
+  books.forEach(b=>{
+    const i=b.i; let tx,ty,tz,trx,try_,trz,ts,to,topen;
+    const hovered=(hoverIdx===i&&!dragging&&!anyFocus);
+    if(dragging===b){ return; }
+    if(anyFocus){
+      if(i===focusIdx){
+        ts=Math.min(1.6,.56*H/BH); topen=1;
+        tx=Math.max(BW*ts*1.5+30, W*.53-BW*ts/2-24); ty=H*.5; tz=120; trz=0; try_=-12+ (mx-.5)*6; trx=(my-.5)*-4;
+      } else {
+        const a=(i/SV.length)*Math.PI*2+phase;
+        tx=W/2+Math.cos(a)*W*.62; ty=H/2+Math.sin(a)*H*.62; tz=-60; ts=.9; to=0; topen=0; trz=b.tilt; trx=0; try_=0;
+      }
+    } else if(mode==='grid'){
+      const act=books.filter(x=>x.active!==false);
+      const idx=act.indexOf(b), cols=W<760?3:6, rows=Math.ceil(act.length/cols);
+      const cw=BW*Math.min(.78,.24*H/BH), gapX=W*.02, gapY=cw*1.327+gapX*.7;
+      const gx=W/2+(idx%cols-(cols-1)/2)*(cw+gapX), gy=H*.66+(Math.floor(idx/cols)-(rows-1)/2)*gapY;
+      tx=gx+(mx-.5)*-14; ty=gy+(my-.5)*-10; tz=0; ts=Math.min(.78,.24*H/BH); trz=0; trx=(my-.5)*-6; try_=(mx-.5)*8; to=1; topen=0;
+    } else {
+      const act=books.filter(x=>x.active!==false), n=act.length, k=act.indexOf(b);
+      if(b.active===false){ tx=b.x; ty=H+1.2*BH; tz=-40; ts=.8; to=0; trz=b.tilt*2; trx=0; try_=0; topen=0; }
+      else{
+        const u=(phase/(Math.PI*2)+k/n)%1, p=atPath(u);
+        const depth=.6+b.seed*.8;
+        tx=p[0]+(mx-.5)*-38*depth; ty=p[1]+(my-.5)*-26*depth+Math.sin(t*.7+i*1.7)*5;
+        const cw=W<760?W*.46:W*.2;
+        const clear=Math.abs(tx-W/2)<cw;
+        if(clear){const f=1-Math.abs(tx-W/2)/cw; ty-=(H*(W<760?.10:.17)+BH*.35)*f; ts=1-(W<760?.34:.25)*f;} else ts=1;
+        tz=0; trz=b.tilt+Math.sin(t*.5+i)*1.6; trx=(my-.5)*-16; try_=(mx-.5)*22; to=1; topen=0;
+        if(hovered){tz=70; ts=1.07; trz=b.tilt*.45; topen=.06;}
+        const dx=tx-mx*W, dy=ty-my*H, dd=Math.hypot(dx,dy);
+        if(dd<BW*1.25&&dd>1){const f=(1-dd/(BW*1.25))*.35*BW; tx+=dx/dd*f; ty+=dy/dd*f;}
+      }
+    }
+    spring(b,{x:tx,y:ty,z:tz,rx:trx,ry:try_,rz:trz,s:ts,o:to,open:topen},dt);
+  });
+}
+function spring(b,tg,dt){
+  const sub=4,h=Math.min(dt,.033)/sub;
+  for(let s=0;s<sub;s++){
+    for(const p in K){const a=(tg[p]-b[p])*K[p]-b['v'+p]*Dm[p];b['v'+p]+=a*h;b[p]+=b['v'+p]*h;}
+  }
+}
+function paint(){
+  books.forEach(b=>{
+    const st=b.el.style;
+    st.transform=`translate3d(${b.x-BW/2}px,${b.y-BH/2}px,${b.z}px) rotateZ(${b.rz}deg) rotateX(${b.rx}deg) rotateY(${b.ry}deg) scale(${b.s})`;
+    st.opacity=b.o.toFixed(3);
+    st.setProperty('--open',(b.open||0).toFixed(3));
+    st.setProperty('--gx',((b.ry||0)/22*50).toFixed(1));
+    st.zIndex=Math.round(b.z);
+  });
+}
+let last=performance.now();
+function loop(now){
+  const dt=(now-last)/1000; last=now;
+  if(!reduce){ phase+=.035*dt+phaseV*dt; phaseV*=.93; }
+  update(dt,now/1000); paint();
+  requestAnimationFrame(loop);
+}
+addEventListener('resize',()=>{size();buildPath();});
+build(); buildPath(); requestAnimationFrame(loop);
+
+/* ---------- pointer: hover, drag, throw, click ---------- */
+function localPt(e){return {x:e.clientX,y:e.clientY};}
+stage.addEventListener('pointermove',e=>{
+  mx=e.clientX/W; my=e.clientY/H;
+  if(dragging){
+    const b=dragging, now=performance.now(), dt=Math.max(16,now-(b.lt||now));
+    const vx=(e.clientX-(b.lx??e.clientX))/dt*1000, vy=(e.clientY-(b.ly??e.clientY))/dt*1000;
+    b.x=e.clientX; b.y=e.clientY; b.z=110; b.s=1.1; b.o=1;
+    b.rz=b.tilt+vx*.02; b.ry=Math.max(-30,Math.min(30,vx*.05)); b.rx=Math.max(-30,Math.min(30,-vy*.05));
+    b.lx=e.clientX; b.ly=e.clientY; b.lt=now; b.pvx=vx; b.pvy=vy;
+    b.moved=Math.max(b.moved||0, Math.hypot(e.clientX-b.sx, e.clientY-b.sy));
+    return;
+  }
+  const el=e.target.closest('.book');
+  const idx=el?+el.dataset.i:-1;
+  if(idx!==hoverIdx){hoverIdx=idx;
+    if(idx>=0){tip.querySelector('b').textContent=books[idx].s.t;tip.querySelector('span').textContent=books[idx].s.tag;tip.style.opacity=1;}
+    else tip.style.opacity=0;}
+  if(idx>=0){tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';}
+});
+stage.addEventListener('pointerleave',()=>{hoverIdx=-1;tip.style.opacity=0;});
+stage.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.book'); if(!el) return;
+  const b=books[+el.dataset.i];
+  dragging=b; b.sx=e.clientX; b.sy=e.clientY; b.lx=e.clientX; b.ly=e.clientY; b.lt=performance.now(); b.moved=0;
+  el.classList.add('dragging'); el.setPointerCapture?.(e.pointerId);
+  tip.style.opacity=0;
+});
+addEventListener('pointerup',e=>{
+  if(!dragging) return;
+  const b=dragging; b.el.classList.remove('dragging'); dragging=null;
+  if((b.moved||0)<6){ openBook(b.i); return; }
+  b.vx=(b.pvx||0)*60; b.vy=(b.pvy||0)*60; b.vz=-200;
+  toast(["Nice throw.","It always comes back.","Gravity: optional."][Math.floor(Math.random()*3)]);
+});
+stage.addEventListener('wheel',e=>{ if(focusIdx>=0) return; phaseV+=e.deltaY*.00009; },{passive:true});
+
+/* ---------- toast ---------- */
+let tT; function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),1600);}
+
+/* ---------- focus ---------- */
+const panel=$('#panel');
+function fillPanel(i){const s=SV[i];
+  $('#pCat').textContent=s.cat; $('#pYear').textContent=s.year; $('#pTitle').textContent=s.t;
+  $('#pBy').textContent='by Vortixly '+s.year; $('#pScope').textContent=s.scope; $('#pStack').textContent=s.stack;
+  $('#pFrom').textContent=s.from; $('#pNote').textContent=s.note;
+  const rd=$('#pRead'); rd.textContent='Read sample'; rd.dataset.open='0';
+  const sh=$('#pShelf'); sh.textContent='Add to shelf'; sh.classList.remove('done');
+}
+function openBook(i){focusIdx=i; document.body.classList.add('focus'); panel.setAttribute('aria-hidden','false'); fillPanel(i);
+  const b=books[i]; setTimeout(()=>{if(focusIdx===i) b.open=1;},650); }
+function closeBook(){focusIdx=-1; document.body.classList.remove('focus'); panel.setAttribute('aria-hidden','true');
+  books.forEach(b=>b.open=0);}
+$('#pClose').onclick=closeBook;
+addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeBook();
+  if(focusIdx>=0&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){openBook((focusIdx+(e.key==='ArrowRight'?1:SV.length-1))%SV.length);}
+});
+$('#pPrev').onclick=()=>openBook((focusIdx+SV.length-1)%SV.length);
+$('#pNext').onclick=()=>openBook((focusIdx+1)%SV.length);
+$('#pRead').onclick=e=>{const b=books[focusIdx]; const on=e.currentTarget.dataset.open==='1';
+  e.currentTarget.dataset.open=on?'0':'1'; e.currentTarget.textContent=on?'Read sample':'Close sample'; b.open=on?1:.12;};
+$('#pShelf').onclick=e=>{e.currentTarget.classList.add('done');e.currentTarget.textContent='On your shelf ✓';toast('Added to your shelf');};
+stage.addEventListener('click',e=>{if(focusIdx>=0&&!e.target.closest('.book')&&!e.target.closest('.panel'))closeBook();});
+
+/* ---------- chips + layout switch ---------- */
+const cats=[...new Set(SV.map(s=>s.cat))];
+const chips=$('#chips');
+cats.forEach(c=>{const n=SV.filter(s=>s.cat===c).length;
+  const b=document.createElement('button'); b.className='chip'; b.setAttribute('aria-pressed','false');
+  b.innerHTML=`${c}<b>${n}</b>`; b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');applyFilter();};
+  chips.appendChild(b);});
+function applyFilter(){
+  const on=[...chips.children].filter(c=>c.getAttribute('aria-pressed')==='true').map(c=>c.textContent.replace(/\d+$/,'').trim());
+  books.forEach(b=>{b.active=on.length===0||on.includes(b.s.cat);});
+}
+function setMode(m){mode=m; document.body.classList.toggle('grid',m==='grid');
+  $('#btnOrbit').setAttribute('aria-pressed',m==='orbit'); $('#btnGrid').setAttribute('aria-pressed',m==='grid');
+  $('#cta').firstChild.textContent=m==='grid'?'Back to orbit':'View the shelf';
+  books.forEach(b=>{b.vrz+=(Math.random()-.5)*6;b.vz+=(Math.random()-.5)*120;});}
+$('#btnOrbit').onclick=()=>setMode('orbit');
+$('#btnGrid').onclick=()=>setMode('grid');
+$('#cta').onclick=()=>setMode(mode==='grid'?'orbit':'grid');
+requestAnimationFrame(()=>hero.classList.add('in'));
+if(reduce){phaseV=0;books.forEach(b=>{b.o=1;});}
+window.__folio={open:openBook,close:closeBook,grid:()=>setMode('grid'),orbit:()=>setMode('orbit'),books};
+
+</script>
+</body>
+</html>
