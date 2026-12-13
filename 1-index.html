@@ -400,7 +400,6 @@ body.reading .rd-side.right{animation:foldR .68s cubic-bezier(.22,.85,.2,1) both
 <div class="corner hints">Drag to throw &middot; Scroll to spin &middot; Click to open</div>
 
 <header class="hero" id="hero">
-  <p class="eyebrow">What we do</p>
   <h1><span><i>Software that runs</i></span><span class="t-red"><i>the whole business.</i></span></h1>
   <p class="sub">Seven systems, one team. Pick one and open it.</p>
 </header>
@@ -501,7 +500,7 @@ function banner(kind,ink,acc){
       <g><circle cx="150" cy="30" r="13" fill="none" stroke="${ink}" stroke-opacity=".45" stroke-width="2.4"/><path d="M160 40 l14 14" stroke="${ink}" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/></g>`);
   }
 }
-function size(){W=innerWidth;H=innerHeight;BW=W<760?Math.min(W*.22,86):Math.max(104,Math.min(W*.086,164));BH=BW*1.327;D=BW*.085;
+function size(){W=innerWidth;H=innerHeight;BW=W<760?Math.min(W*.20,80):Math.max(96,Math.min(W*.072,138));BH=BW*1.327;D=BW*.085;
   books.forEach(b=>{b.el.style.setProperty('--w',BW+'px');b.el.style.setProperty('--d',D+'px');});}
 function build(){
   SV.forEach((s,i)=>{
@@ -574,7 +573,7 @@ function update(dt,t){
         tx=p[0]+(mx-.5)*-38*depth; ty=p[1]+(my-.5)*-26*depth+Math.sin(t*.7+i*1.7)*5;
         const cw=W<760?W*.46:W*.2;
         const clear=Math.abs(tx-W/2)<cw;
-        if(clear){const f=1-Math.abs(tx-W/2)/cw; ts=1-(W<760?.22:.13)*f;} else ts=1;
+        if(clear){const f=1-Math.abs(tx-W/2)/cw; ts=1-(W<760?.12:.07)*f;} else ts=1;
         tz=0; trz=b.tilt+Math.sin(t*.5+i)*1.6; trx=(my-.5)*-16; try_=(mx-.5)*22; to=1; topen=0;
         const hw=BW*ts/2+14, hh=BH*ts/2+14;
         if(tx+hw>hx0&&tx-hw<hx1&&ty+hh>hy0&&ty-hh<hy1){
