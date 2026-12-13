@@ -1220,7 +1220,7 @@ textarea.lc-in{min-height:88px;resize:none;line-height:1.5}
 #vxhs-story .vxhs-pill:hover{background:var(--brand-cta-hover);transform:translateY(-1px);box-shadow:0 10px 24px rgba(191,6,3,.3)}
 #vxhs-story .vxhs-pill svg{width:13px;height:13px;display:block}
 /* ---------------- story + stage ---------------- */
-#vxhs-story{position:relative;height:760vh;background:var(--bg)}
+#vxhs-story{position:relative;height:728.32vh;height:728.32svh;background:var(--bg)}
 #vxhs-story #vxhs-stage{
   position:sticky;top:0;height:100vh;height:100svh;
   overflow:hidden;background:transparent;
@@ -1626,6 +1626,57 @@ html[data-theme="dark"] #vxhs-topBg .vxhs-topBg__veil{
   #vxhs-story #vxhs-close{background:#0d1017;pointer-events:none}
   #vxhs-story #vxhs-chips{display:none}
   #vxhs-story #vxhs-hero .vxhs-sub,#vxhs-story #vxhs-hero .vxhs-cta-row{opacity:1;transform:none;transition:none}
+}
+
+/* Contrast and optical hierarchy, using the existing brand palette. */
+#vxhs-story #vxhs-hero h1{letter-spacing:-.045em;text-wrap:balance}
+#vxhs-story #vxhs-hero h1 .vxhs-ln{color:#fff}
+#vxhs-story #vxhs-hero h1 .vxhs-wd.vxhs-acc{font:inherit;letter-spacing:inherit;color:#fff;text-decoration:underline;text-decoration-color:#e63946;text-decoration-thickness:.045em;text-underline-offset:.13em;text-decoration-skip-ink:auto}
+#vxhs-story #vxhs-hero .vxhs-sub{color:#fff;font-weight:500;text-wrap:pretty}
+#vxhs-story #vxhs-hero .vxhs-sub .vxhs-acc{color:inherit;font-weight:600}
+#vxhs-story #vxhs-process .vxhs-p-h .vxhs-w:last-child{color:#fff;font:inherit;text-decoration:underline;text-decoration-color:#e63946;text-decoration-thickness:.06em;text-underline-offset:.15em}
+#vxhs-story .vxhs-frame__words .vxhs-fwset::before{content:"";display:block;width:2.25rem;height:3px;background:#e63946;margin-bottom:.65rem}
+#vxhs-story .vxhs-frame__words .vxhs-fwl.vxhs-acc{color:#fff;font-family:Geist,Inter,sans-serif;font-style:normal;font-weight:500;letter-spacing:-.025em}
+#vxhs-story #vxhs-track .vxhs-tw.vxhs-dim{color:#fff}
+@media(max-width:759px){
+  #vxhs-story{background:#000;scrollbar-width:none}
+  #vxhs-story::-webkit-scrollbar,#vxhs-story #vxhs-stage::-webkit-scrollbar{display:none}
+  html:has(#vxhs-story[data-vxhs-scrolling]){scrollbar-width:none}
+  html:has(#vxhs-story[data-vxhs-scrolling])::-webkit-scrollbar{display:none}
+  #vxhs-story #vxhs-topBg{background:#000}
+  #vxhs-story #vxhs-topBg img{opacity:.27;filter:none;object-position:48% 43%}
+  #vxhs-story #vxhs-topBg .vxhs-topBg__veil{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 32%,transparent 68%,rgba(0,0,0,.24) 100%)}
+  #vxhs-story>.mnk-nav .navigation-content{padding:23px 21px}
+  #vxhs-story>.mnk-nav .logo{font-size:19px}
+  #vxhs-story>.mnk-nav .toggle{width:44px;height:44px;margin:-10px -5px -10px 0}
+  #vxhs-story>.mnk-nav .toggle-line{top:22px;left:22px}
+  #vxhs-story #vxhs-bg{top:80px}
+  #vxhs-story #vxhs-bg .vxhs-bgchip:nth-child(1){top:7%!important;left:6%!important}
+  #vxhs-story #vxhs-bg .vxhs-bgchip:nth-child(2){top:11%!important;left:76%!important}
+  #vxhs-story #vxhs-bg .vxhs-bgchip:nth-child(5){display:none}
+  #vxhs-story #vxhs-bg .vxhs-bgchip:nth-child(7){top:75%!important;left:6%!important}
+  #vxhs-story #vxhs-bg .vxhs-bgchip:nth-child(8){top:80%!important;left:72%!important}
+  #vxhs-story #vxhs-hero{padding:clamp(58px,12svh,112px) 18px clamp(106px,18svh,150px)}
+  #vxhs-story #vxhs-hero h1{font-size:clamp(28px,8.1vw,42px);line-height:1.075;max-width:100%}
+  #vxhs-story #vxhs-hero .vxhs-ln{white-space:nowrap}
+  #vxhs-story #vxhs-hero .vxhs-chips{position:absolute;top:24%;height:34px;margin:0;max-width:100%}
+  #vxhs-story #vxhs-hero .vxhs-chip{width:28px;height:28px;margin-right:6px}
+  #vxhs-story #vxhs-hero .vxhs-chip.vxhs-gone{width:0;margin-right:0}
+  #vxhs-story #vxhs-hero .vxhs-sub{margin-top:21px;font-size:clamp(13px,3.65vw,15px);line-height:1.56;max-width:32ch}
+  #vxhs-story #vxhs-hero .vxhs-cta-row{margin-top:21px}
+  #vxhs-story #vxhs-hero .vxhs-pill{min-height:44px;padding:10px 17px}
+  #vxhs-story .vxhs-frame__words .vxhs-fwset{padding-bottom:max(40px,11svh);padding-right:20%}
+}
+@media(max-width:320px){
+  #vxhs-story #vxhs-hero h1{font-size:25px}
+  #vxhs-story #vxhs-hero .vxhs-sub{font-size:12px}
+}
+@media(max-width:759px) and (max-height:560px){
+  #vxhs-story #vxhs-hero .vxhs-chips{display:none}
+  #vxhs-story #vxhs-hero{padding-top:74px;padding-bottom:53px}
+}
+@media(max-width:759px) and (prefers-reduced-motion:reduce){
+  #vxhs-story #vxhs-hero{padding:120px 18px 68px}
 }
 </style>
 <section id="vxhs-story" aria-labelledby="vxhs-headline">
@@ -2160,6 +2211,7 @@ html[data-theme="dark"] #vxhs-topBg .vxhs-topBg__veil{
   function frameTick(now){
     var dt = Math.min(64, now - last); last = now;
     var visible = story.getBoundingClientRect();
+    story.toggleAttribute("data-vxhs-scrolling", visible.top <= 0 && visible.bottom > 0);
     if(visible.bottom < 0 || visible.top >= window.innerHeight){
       if(videoPlaying){video.pause(); videoPlaying = false;}
       if('IntersectionObserver' in window){suspended = true;return;}
@@ -2170,10 +2222,15 @@ html[data-theme="dark"] #vxhs-topBg .vxhs-topBg__veil{
     var y = window.pageYOffset;
     var storyTop = story.getBoundingClientRect().top + y;
     var span = story.offsetHeight - S.H;
-    var pRaw = clamp((y - storyTop) / Math.max(span,1), 0, 1);
+    // Let the next section enter in normal flow during the final lens zoom.
+    var distance = y - storyTop;
+    var reveal = clamp((distance - span) / Math.max(S.H,1), 0, 1);
+    var pRaw = distance <= span
+      ? .952 * clamp(distance / Math.max(span,1), 0, 1)
+      : .952 + .048 * reveal;
     var k = 1 - Math.pow(1 - 0.14, dt / 16.67);
     pSmooth += (pRaw - pSmooth) * k;
-    var p = pSmooth;
+    var p = reveal > 0 ? pRaw : Math.min(.952,pSmooth);
 
     /* hero scroll-away */
     var scrolled = y - storyTop;
