@@ -5593,26 +5593,36 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
 }
 
 
-/* ===== phones: short scroll pass (ribbon) that lands in the grid ===== */
+/* Phones: stable two-column layout; only the entrance composites. */
 @media (max-width:760px){
-  .vxsw--pass .vxsw__track{height:200vh}
-  .vxsw--pass .vxsw__stage{position:sticky;top:0;height:100svh;overflow:hidden;padding:0}
+  .vxsw--pass .vxsw__track{height:auto; min-height:145svh}
+  .vxsw--pass .vxsw__stage{position:sticky;top:0;height:auto;min-height:100svh;overflow:hidden;padding:18px 14px 18px;display:flex;flex-direction:column;box-sizing:border-box}
+  .vxsw--pass .vxsw__stage:after{content:none}
   .vxsw--pass .vxsw__gl,.vxsw--pass .vxsw__cap,.vxsw--pass .vxsw__rule,.vxsw--pass .vxsw__cross,
   .vxsw--pass .vxsw__glow,.vxsw--pass .vxsw__strip,.vxsw--pass .vxsw__hint{display:none!important}
-  .vxsw--pass .vxsw__top{position:absolute;left:0;right:0;top:0;padding:18px 18px 0;z-index:6}
+  .vxsw--pass .vxsw__top{position:relative;inset:auto;padding:0 4px;margin:0 0 18px;z-index:6}
   .vxsw--pass .vxsw__eyebrow{font-size:17px}
-  .vxsw--pass .vxsw__title{position:absolute;left:18px;right:18px;top:52px;transform:none;text-align:left;
-    margin:0;font-size:clamp(26px,8.6vw,38px);line-height:1.02;z-index:5}
-  .vxsw--pass .vxsw__title span{white-space:normal;transform:none!important}
-  .vxsw--pass .vxsw__grid{position:absolute;inset:0;left:0;top:0;transform:none;display:block;opacity:1;pointer-events:auto;z-index:4}
-  .vxsw--pass .vxsw__card{position:absolute;left:0;top:0;transform-origin:center center;border-radius:10px;
-    will-change:transform,opacity;box-shadow:0 24px 48px -22px rgba(0,0,0,.85)}
-  .vxsw--pass .vxsw__foot{padding:7px 9px;font-size:9.5px}
+  .vxsw--pass .vxsw__title{position:relative;inset:auto;transform:none;text-align:left;
+    margin:0 4px 22px;font-size:clamp(26px,8.6vw,38px);line-height:1.02;z-index:5}
+  .vxsw--pass .vxsw__title span{white-space:normal;transform:none!important;will-change:auto}
+  .vxsw--pass .vxsw__grid{position:relative;inset:auto;transform:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    place-content:normal;gap:9px;opacity:1;pointer-events:auto;z-index:4;margin:auto 0;max-width:100%}
+  .vxsw--pass .vxsw__card{position:relative;inset:auto;width:auto;height:auto;min-width:0;border-radius:10px;transform-origin:center center;
+    filter:none;backdrop-filter:none;opacity:var(--vxsw-entry-alpha,1)!important;box-shadow:0 8px 18px -8px #000,0 2px 0 #020203}
+  .vxsw--pass .vxsw__card:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+    box-shadow:inset 0 1px rgba(255,255,255,.19),inset 0 -1px rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.09)}
+  .vxsw--pass .vxsw__card video,.vxsw--pass .vxsw__card img{filter:none;backdrop-filter:none;transform:none;opacity:1;image-rendering:auto}
+  .vxsw--pass video::-webkit-media-controls-overlay-play-button,.vxsw--pass video::-webkit-media-controls-overlay-enclosure{display:none!important}
+  .vxsw--pass .vxsw__foot{padding:7px 7px;font-size:9.5px;gap:4px;background:linear-gradient(transparent,rgba(6,8,12,.88))}
+  .vxsw--pass .vxsw__tag{font-size:8.5px}
   .vxsw--pass .vxsw__host{padding:6px 8px;font-size:7.5px}
-  .vxsw--pass .vxsw__lede{position:absolute;left:18px;right:18px;bottom:14px;margin:0;max-width:none;
+  .vxsw--pass .vxsw__lede{position:relative;inset:auto;margin:24px 4px 0;max-width:none;
     font-size:10.5px;line-height:1.35;z-index:6}
 }
-
+@media (max-width:760px) and (max-height:645px){
+  .vxsw--pass .vxsw__track{min-height:0}
+  .vxsw--pass .vxsw__stage{position:relative}
+}
 </style>
 <script type="module" id="vxsw-js">
 /* ===== Our Work — Vante-style 3D ribbon (section-scoped, vanilla module) ===== */
@@ -5652,82 +5662,83 @@ else {
 }
 
 
-/* ===== phones: compressed scroll pass — cards cross the frame, then land in the grid ===== */
+/* Phones: short, bounded entrance with native inline preview playback. */
 function mobilePass() {
   wrap.classList.add('vxsw--pass');
   const cards = [...gridEl.querySelectorAll('.vxsw__card')];
-  const vids = cards.map(c => c.querySelector('video'));
-  const PASS_END = .66, STEP = .074, WIN = .205;
-  let W = 0, H = 0, trackTop = 0, trackH = 0, baseW = 0, baseH = 0, slots = [], raf = 0, lastP = -1, liveIdx = -1;
+  let raf = 0, start = 0, range = 1, last = -1, near = true;
+  const visible = new Set(), playing = new Set();
 
-  const out = t => 1 - (1 - t) ** 3;
-
-  function measure() {
-    W = stage.clientWidth; H = stage.clientHeight;
-    baseW = Math.min(W * .92, 400); baseH = H * .60;
-    cards.forEach(el => { el.style.width = baseW + 'px'; el.style.height = baseH + 'px'; });
-    const pad = 14, gap = 8, cols = 2;
-    const gw = (W - pad * 2 - gap * (cols - 1)) / cols, gh = gw * 1.32 / 2.1;
-    const rows = Math.ceil(cards.length / cols), totalH = rows * gh + (rows - 1) * gap;
-    const startY = (H - totalH) / 2 + H * .035;
-    slots = cards.map((_, k) => ({
-      x: pad + (k % cols) * (gw + gap) + gw / 2,
-      y: startY + Math.floor(k / cols) * (gh + gap) + gh / 2,
-      w: gw, h: gh
-    }));
-    trackH = track.offsetHeight;
-    trackTop = track.getBoundingClientRect().top + scrollY;
+  function syncMedia() {
+    for (const v of VIDS) {
+      const play = visible.has(v) && !document.hidden;
+      if (play && !playing.has(v)) {
+        playing.add(v);
+        if (!v.getAttribute('src')) v.src = v.dataset.src;
+        v.play().catch(() => { playing.delete(v); });
+      } else if (!play && playing.delete(v)) v.pause();
+    }
   }
-
-  function passPos(k, p) {
-    const t = clamp((p * .94 + .10 - k * STEP) / WIN, 0, 1);
-    const bell = Math.sin(Math.PI * t);
-    return {
-      t,
-      x: W / 2 + (.5 - t) * W * 1.16,
-      y: H * .545 + (t - .5) * H * .045 - bell * H * .012,
-      r: (t - .5) * 34,
-      s: .74 + .26 * bell,
-      o: clamp(bell * 3.2)
-    };
+  for (const v of VIDS) {
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    v.disableRemotePlayback = true;
+    v.setAttribute('x-webkit-airplay', 'deny');
+    v.setAttribute('webkit-playsinline', '');
   }
+  if ('IntersectionObserver' in window) {
+    const previews = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (e.isIntersecting && e.intersectionRatio >= .22) visible.add(e.target);
+        else visible.delete(e.target);
+      }
+      syncMedia();
+    }, {threshold:.22});
+    const warm = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) {
+        const v = e.target;
+        v.preload = 'metadata';
+        if (!v.getAttribute('src')) v.src = v.dataset.src;
+        warm.unobserve(v);
+      }
+    }, {rootMargin:'220px 0px'});
+    VIDS.forEach(v => { previews.observe(v); warm.observe(v); });
+    new IntersectionObserver(entries => {
+      near = entries[0].isIntersecting;
+      if (near) kick();
+    }, {rootMargin:'150px 0px'}).observe(track);
+  }
+  document.addEventListener('visibilitychange', syncMedia);
 
   function render() {
     raf = 0;
-    const p = clamp((scrollY - trackTop) / Math.max(1, trackH - H));
-    if (Math.abs(p - lastP) < .0004) return;
-    lastP = p;
-    const land = out(clamp((p - PASS_END) / (1 - PASS_END)));
-    let centre = -1, centreD = 9;
-    cards.forEach((el, k) => {
-      const a = passPos(k, Math.min(p, PASS_END));
-      const e = out(clamp((p - PASS_END - k * .012) / Math.max(.12, 1 - PASS_END - .12)));
-      const g = slots[k];
-      const x = mix(a.x, g.x, e), y = mix(a.y, g.y, e);
-      const w = mix(baseW * a.s, g.w, e), h = mix(baseH * a.s, g.h, e);
-      const r = mix(a.r, 0, e), o = mix(a.o, 1, e);
-      el.style.width = w.toFixed(1) + 'px';
-      el.style.height = h.toFixed(1) + 'px';
-      el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px,0) rotateY(${r.toFixed(2)}deg)`;
-      el.style.opacity = o.toFixed(3);
-      el.style.zIndex = String(100 + Math.round((1 - e) * 40 + a.s * 30));
-      const d = Math.abs(a.t - .5);
-      if (d < centreD) { centreD = d; centre = k; }
+    const p = clamp((scrollY - start) / range);
+    if (Math.abs(p - last) < .002 && (p > 0 && p < 1 || p === last)) return;
+    last = p;
+    cards.forEach((card, i) => {
+      const d = 1 - ease(clamp((p - Math.floor(i / 2) * .08) / .73));
+      if (d < .006) {
+        card.style.removeProperty('transform');
+        card.style.removeProperty('--vxsw-entry-alpha');
+        return;
+      }
+      const side = i % 2 ? 1 : -1;
+      card.style.transform = `perspective(800px) translate3d(${(side * d * 5).toFixed(2)}px,${(d * (13 + i * 1.4)).toFixed(2)}px,0) rotateY(${(-side * d * 8).toFixed(2)}deg) rotateX(${(d * 3).toFixed(2)}deg)`;
+      card.style.setProperty('--vxsw-entry-alpha', (1 - d * .18).toFixed(3));
     });
-    document.documentElement.style.setProperty('--vxswp', p.toFixed(3));
   }
-
-  const kick = () => { if (!raf) raf = requestAnimationFrame(render); };
-  function refresh() { measure(); lastP = -1; render(); }
-
-  measure(); render();
-  addEventListener('scroll', kick, { passive: true });
-  addEventListener('resize', refresh);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
-  setTimeout(refresh, 700);
-
-  /* test hook: jump to a progress point */
-  window.__vxswJump = p => { scrollTo(0, trackTop + p * (trackH - H)); render(); };
+  function kick() { if (near && !raf) raf = requestAnimationFrame(render); }
+  function measure() {
+    start = track.getBoundingClientRect().top + scrollY - stage.clientHeight * .56;
+    range = Math.min(460, Math.max(260, stage.clientHeight * .62));
+    last = -1;
+    kick();
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(stage);
+  addEventListener('scroll', kick, {passive:true});
+  addEventListener('resize', measure, {passive:true});
+  measure();
   window.__vxswWhy = 'mobile-pass';
 }
 
