@@ -205,7 +205,7 @@ a{color:inherit;text-decoration:none}
   will-change:inset,border-radius;
 }
 .frame__chrome{
-  position:absolute;top:0;left:0;right:0;height:var(--chromeH);
+  position:absolute;top:var(--bw);left:var(--bw);right:var(--bw);height:var(--chromeH);
   display:flex;align-items:center;gap:7px;padding:0 14px;
   background:#fff;z-index:5;
 }
@@ -216,7 +216,7 @@ a{color:inherit;text-decoration:none}
   text-transform:uppercase;color:rgba(20,33,61,.42);
 }
 .frame__screen{
-  position:absolute;left:0;right:0;bottom:0;top:var(--chromeH);
+  position:absolute;left:0;right:0;bottom:0;top:calc(var(--chromeH) + var(--bw));
   overflow:hidden;background:#0d1226;
   border-radius:inherit;
   clip-path:inset(0);
@@ -230,24 +230,12 @@ a{color:inherit;text-decoration:none}
   background:linear-gradient(to top,rgba(10,14,32,.72),rgba(10,14,32,0));
   opacity:0;transition:opacity .5s ease;
 }
-.frame__marks{position:absolute;inset:0;z-index:4;pointer-events:none}
-.frame__marks svg{width:100%;height:100%;display:block}
-.frame__marks .br{stroke:rgba(255,255,255,.85);stroke-width:1.5;fill:none}
-.frame__marks .tick{stroke:rgba(255,255,255,.5);stroke-width:1;fill:none}
 .frame__cut{
   position:absolute;left:0;right:0;bottom:0;height:0;z-index:4;
   background:#fff;box-shadow:0 -1px 0 rgba(230,57,70,.9);
   transition:height .16s ease;
 }
 .frame__cut.is-on{height:11px}
-.frame__crop{
-  position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:6;
-  font-family:Inter,sans-serif;font-size:10px;font-weight:600;
-  letter-spacing:.1em;text-transform:uppercase;color:#fff;
-  background:rgba(10,14,32,.55);padding:7px 9px;border-radius:6px;
-  opacity:0;transition:opacity .4s ease;
-  white-space:nowrap;
-}
 .frame__edge{
   position:absolute;inset:0;z-index:7;pointer-events:none;
   border:var(--bw) solid #fff;border-radius:inherit;
@@ -333,7 +321,6 @@ a{color:inherit;text-decoration:none}
   .frame__words{padding:0 18px 22px;flex-direction:column;align-items:flex-start;gap:6px}
   .frame__words .fw:nth-child(2){text-align:left}
   .frame__words .fw{font-size:19px}
-  .frame__crop{bottom:auto;top:12px;left:50%;right:auto;transform:translateX(-50%);font-size:9px;padding:6px 7px}
   #close .close__foot{padding:0 18px 24px;flex-direction:column;align-items:flex-start;gap:12px}
   #foot{padding:48px 18px 34px}
 }
@@ -406,16 +393,7 @@ a{color:inherit;text-decoration:none}
                  poster="./hero-background-poster.jpg"
                  src="./3-vortixly-hero-background-dec13.mp4"></video>
           <div class="frame__scrim"></div>
-          <div class="frame__marks" aria-hidden="true">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-              <path class="br" d="M2.6 7V2.6h4.4" vector-effect="non-scaling-stroke"/>
-              <path class="br" d="M93 2.6h4.4V7" vector-effect="non-scaling-stroke"/>
-              <path class="br" d="M97.4 93v4.4H93" vector-effect="non-scaling-stroke"/>
-              <path class="br" d="M7 97.4H2.6V93" vector-effect="non-scaling-stroke"/>
-            </svg>
-          </div>
           <div class="frame__cut" id="cutBar"></div>
-          <div class="frame__crop" id="cropLabel">crop 1.00&times; &middot; cut 00</div>
           <div class="frame__words">
             <span class="fw">Built for people.</span>
             <span class="fw">Read by machines.</span>
@@ -540,7 +518,7 @@ a{color:inherit;text-decoration:none}
   var screenEl= document.getElementById("frameScreen");
   var video   = document.getElementById("heroVideo");
   var cutBar  = document.getElementById("cutBar");
-  var cropLbl = document.getElementById("cropLabel");
+  var cropLbl = {textContent:"",style:{}};  /* crop HUD removed */
   var edge    = document.getElementById("frameEdge");
   var closeEl = document.getElementById("close");
   var track   = document.getElementById("track");
