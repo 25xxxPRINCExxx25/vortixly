@@ -400,13 +400,10 @@ body.reading .rd-side.right{animation:foldR .68s cubic-bezier(.22,.85,.2,1) both
 <div class="corner hints">Drag to throw &middot; Scroll to spin &middot; Click to open</div>
 
 <header class="hero" id="hero">
-  <p class="eyebrow">What we do</p>
   <h1><span><i>Software that runs</i></span><span class="t-red"><i>the whole business.</i></span></h1>
   <p class="sub">Seven systems, one team. Pick one and open it.</p>
 </header>
 
-<button id="themeBtn" aria-label="Switch theme"><i></i><span>Dark</span></button>
-<button id="soundBtn" aria-label="Toggle page sound" aria-pressed="true"><i></i><span>Sound</span></button>
 <div class="tip" id="tip"><b></b><span></span></div>
 <div class="toast" id="toast"></div>
 
@@ -503,7 +500,7 @@ function banner(kind,ink,acc){
       <g><circle cx="150" cy="30" r="13" fill="none" stroke="${ink}" stroke-opacity=".45" stroke-width="2.4"/><path d="M160 40 l14 14" stroke="${ink}" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/></g>`);
   }
 }
-function size(){W=innerWidth;H=innerHeight;BW=W<760?Math.min(W*.22,86):Math.max(104,Math.min(W*.086,164));BH=BW*1.327;D=BW*.085;
+function size(){W=innerWidth;H=innerHeight;BW=W<760?Math.min(W*.20,80):Math.max(96,Math.min(W*.072,138));BH=BW*1.327;D=BW*.085;
   books.forEach(b=>{b.el.style.setProperty('--w',BW+'px');b.el.style.setProperty('--d',D+'px');});}
 function build(){
   SV.forEach((s,i)=>{
@@ -529,9 +526,15 @@ function build(){
   books.forEach((b,i)=>setTimeout(()=>{b.vo=2;b.vs=.6;},reduce?0:250+i*70));
 }
 /* ---- orbit path: superellipse, arc-length parameterised ---- */
-let path=[],pathLen=0;
+let path=[],pathLen=0,heroB=0,hx0=0,hx1=0,hy0=0,hy1=0,formT=0,cx=0,cy=0;
 function buildPath(){
-  const mob=W<760, cx=W/2, cy=H*(mob?.60:.55), ax=W*(mob?.40:.36), ay=H*(mob?.20:.28), N=720, pts=[];
+  const mob=W<760, N=720, pts=[];
+  const hb=hero.getBoundingClientRect();
+  heroB=hb.bottom+22; hx0=hb.left; hx1=hb.right; hy0=hb.top; hy1=hb.bottom;
+  const bh=BW*1.327;
+  const avail=H-heroB-bh-24;
+  const R=Math.max(mob?96:150, Math.min(W*(mob?.42:.34), avail/2));
+  cx=W/2; cy=heroB+bh/2+R; const ax=R, ay=R;
   for(let i=0;i<N;i++){const t=i/N*Math.PI*2, c=Math.cos(t), sn=Math.sin(t);
     pts.push([cx+Math.sign(c)*Math.pow(Math.abs(c),.5)*ax, cy+Math.sign(sn)*Math.pow(Math.abs(sn),.5)*ay]);}
   path=pts; pathLen=N;
@@ -570,8 +573,15 @@ function update(dt,t){
         tx=p[0]+(mx-.5)*-38*depth; ty=p[1]+(my-.5)*-26*depth+Math.sin(t*.7+i*1.7)*5;
         const cw=W<760?W*.46:W*.2;
         const clear=Math.abs(tx-W/2)<cw;
-        if(clear){const f=1-Math.abs(tx-W/2)/cw; ty-=(H*(W<760?.10:.17)+BH*.35)*f; ts=1-(W<760?.34:.25)*f;} else ts=1;
+        if(clear){const f=1-Math.abs(tx-W/2)/cw; ts=1-(W<760?.12:.07)*f;} else ts=1;
         tz=0; trz=b.tilt+Math.sin(t*.5+i)*1.6; trx=(my-.5)*-16; try_=(mx-.5)*22; to=1; topen=0;
+        const hw=BW*ts/2+14, hh=BH*ts/2+14;
+        if(tx+hw>hx0&&tx-hw<hx1&&ty+hh>hy0&&ty-hh<hy1){
+          const dx=tx-cx, dy=ty-cy, d=Math.hypot(dx,dy)||1;
+          const need=Math.max(Math.abs(dx)/(Math.abs(dx)?Math.abs(hx1-cx)/Math.max(Math.abs(dx),1):1),1);
+          tx=cx+dx/d*(Math.hypot(Math.max(Math.abs(hx1-cx),Math.abs(hx0-cx))+hw, Math.abs(hy1-cy)+hh));
+          ty=cy+dy/d*(Math.hypot(Math.max(Math.abs(hx1-cx),Math.abs(hx0-cx))+hw, Math.abs(hy1-cy)+hh));
+        }
         if(hovered){tz=70; ts=1.07; trz=b.tilt*.45; topen=.06;}
         const dx=tx-mx*W, dy=ty-my*H, dd=Math.hypot(dx,dy);
         if(dd<BW*1.25&&dd>1){const f=(1-dd/(BW*1.25))*.35*BW; tx+=dx/dd*f; ty+=dy/dd*f;}
@@ -698,23 +708,13 @@ function setMode(m){mode=m; document.body.classList.toggle('grid',m==='grid');
   books.forEach(b=>{b.vrz+=(Math.random()-.5)*6;b.vz+=(Math.random()-.5)*120;});}
 requestAnimationFrame(()=>hero.classList.add('in'));
 if(reduce){phaseV=0;books.forEach(b=>{b.o=1;});}
-/* ---------- theme: light by default, follows the site's own vx-theme key ---------- */
+/* ---------- theme: no local control; follows the site's own vx-theme ---------- */
 const THEME_KEY='vx-theme';
-const rootEl=document.documentElement;
-function setTheme(t){
-  rootEl.setAttribute('data-theme',t);
-  const b=$('#themeBtn');
-  if(b){ b.querySelector('span').textContent = t==='dark' ? 'Light' : 'Dark';
-    b.setAttribute('aria-label', t==='dark' ? 'Switch to light theme' : 'Switch to dark theme'); }
-}
-let saved=null;
-try{ saved=localStorage.getItem(THEME_KEY); }catch(e){}
-setTheme(saved==='dark' ? 'dark' : 'light');
-$('#themeBtn').onclick=()=>{
-  const next=rootEl.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
-  setTheme(next);
-  try{ localStorage.setItem(THEME_KEY,next); }catch(e){}
-};
+(function(){
+  let t='light';
+  try{ const s=localStorage.getItem(THEME_KEY); if(s==='dark') t='dark'; }catch(e){}
+  document.documentElement.setAttribute('data-theme',t);
+})();
 /* ---------- page-fold sound: synthesised in-page, no external file ---------- */
 let AC=null, sndOn=true;
 function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } } return AC; }
@@ -740,15 +740,6 @@ function pageSound(strength){
   og.gain.setValueAtTime(.05*strength,t0); og.gain.exponentialRampToValueAtTime(.0006,t0+.2);
   o.connect(og); og.connect(ctx.destination); o.start(t0); o.stop(t0+.22);
 }
-function setSound(on){
-  sndOn=on;
-  const b=$('#soundBtn'); if(!b) return;
-  b.setAttribute('aria-pressed',on?'true':'false');
-  b.querySelector('span').textContent=on?'Sound':'Muted';
-  b.classList.toggle('off',!on);
-}
-$('#soundBtn').onclick=()=>{ setSound(!sndOn); if(sndOn) pageSound(.5); };
-setSound(true);
 /* ---------- v3 reader: seven crisp pages inside the open book ---------- */
 const rdr=$('#reader'), rdL=$('#rdLeft'), rdR=$('#rdRight'), rdCount=$('#rdCount');
 let rdSvc=0, rdIdx=0;
