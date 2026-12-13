@@ -150,6 +150,8 @@ html[data-theme="dark"] .vx-theme__sun{display:none!important}
 html[data-theme="dark"] .vx-theme__moon{display:block!important}
 html[data-theme="dark"]{color-scheme:dark!important;--brand-bg:#0d1014!important;--brand-surface:#11151a!important;--brand-text:#eef1f6!important;--brand-muted:rgba(238,241,246,.78)!important;--brand-sub:rgba(238,241,246,.86)!important;--brand-panel:#171c23!important;--brand-on-panel:#eef1f6!important;--bg:var(--brand-bg)!important;--paper:var(--brand-surface)!important;--ink:var(--brand-text)!important;--mute:var(--brand-muted)!important;--sub:var(--brand-sub)!important}
 html[data-theme="dark"] body{background:#11151a!important;color:#eef1f6!important}
+html[data-theme="dark"] #topBg img{filter:grayscale(1) brightness(.42) contrast(1.05)!important;opacity:.5!important}
+html[data-theme="dark"] #topBg .topBg__veil{background:radial-gradient(66% 58% at 50% 47%,rgba(13,16,20,.95) 0%,rgba(13,16,20,.9) 34%,rgba(13,16,20,.62) 62%,rgba(13,16,20,.22) 82%,rgba(13,16,20,.1) 100%)!important}
 html[data-theme="dark"] .dx{background:#161b22!important;--ink:#eef1f6!important;--body:#c7ccd6!important;--muted:rgba(238,241,246,.6)!important}
 html[data-theme="dark"] .capabilities{--cap-ink:#eef1f6!important;--cap-mute:#a9b1bd!important;--cap-line:#2a313a!important}
 html[data-theme="dark"] .cap-wrap{background:#161b22!important;border-color:#2a313a!important;box-shadow:none!important}
@@ -265,8 +267,41 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
 #story{position:relative;height:760vh;background:var(--bg)}
 #stage{
   position:sticky;top:0;height:100vh;height:100svh;
-  overflow:hidden;background:var(--bg);
+  overflow:hidden;background:transparent;
   contain:paint;
+}
+/* ---------------- top hero background image ---------------- */
+#topBg{
+  position:absolute;top:0;left:0;width:100%;height:100vh;height:100svh;
+  z-index:0;overflow:hidden;pointer-events:none;
+}
+#topBg img{
+  position:absolute;left:50%;top:50%;width:100%;height:100%;
+  object-fit:cover;object-position:50% 44%;
+  transform:translate(-50%,-50%) scale(1.04);
+  filter:grayscale(1) contrast(1.06) brightness(1.04);
+  opacity:.62;
+}
+#topBg .topBg__tint{
+  position:absolute;inset:0;background:#14213d;
+  mix-blend-mode:color;opacity:.7;
+}
+#topBg .topBg__veil{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(229,229,229,.94) 0%,rgba(229,229,229,.8) 46px,rgba(229,229,229,.34) 92px,rgba(229,229,229,0) 140px),
+    linear-gradient(0deg,rgba(229,229,229,.6) 0%,rgba(229,229,229,.22) 18%,rgba(229,229,229,0) 32%),
+    radial-gradient(66% 58% at 50% 47%,rgba(229,229,229,.95) 0%,rgba(229,229,229,.9) 34%,rgba(229,229,229,.62) 62%,rgba(229,229,229,.22) 82%,rgba(229,229,229,.1) 100%);
+}
+@media(max-width:820px){
+  #topBg img{object-position:50% 38%;opacity:.72}
+  #topBg .topBg__veil{
+    background:
+      linear-gradient(180deg,rgba(229,229,229,.95) 0%,rgba(229,229,229,.82) 46px,rgba(229,229,229,.34) 92px,rgba(229,229,229,0) 138px),
+      linear-gradient(0deg,rgba(229,229,229,.52) 0%,rgba(229,229,229,.2) 10%,rgba(229,229,229,0) 22%),
+      radial-gradient(112% 42% at 50% 48%,rgba(229,229,229,.95) 0%,rgba(229,229,229,.9) 46%,rgba(229,229,229,.62) 72%,rgba(229,229,229,.22) 90%,rgba(229,229,229,0) 100%);
+  }
+  #bg .bgchip:nth-child(3),#bg .bgchip:nth-child(4),#bg .bgchip:nth-child(6){display:none}
 }
 
 /* ---------------- hero ---------------- */
@@ -447,7 +482,7 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
   display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
   gap:.10em .26em;white-space:normal;text-align:center;
   padding:0 max(24px,6vw);
-  will-change:transform;z-index:2;
+  will-change:transform;z-index:3;
   font-family:Geist,Inter,sans-serif;font-weight:600;
   font-size:clamp(26px,4.05vw,58px);letter-spacing:-.03em;color:#fff;
   line-height:1.18;
@@ -465,7 +500,7 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
 #track .stk.r{background:var(--red);color:#fff;margin-top:.34em;padding:.46em .9em}
 #track .stk.w{background:#fff}
 .close__foot{
-  position:absolute;left:0;right:0;bottom:0;z-index:2;
+  position:absolute;left:0;right:0;bottom:0;z-index:3;
   display:flex;align-items:center;justify-content:space-between;
   gap:18px 26px;padding:0 96px 30px 34px;flex-wrap:wrap;
   opacity:0;transform:translateY(10px);
@@ -535,8 +570,8 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
 }
 .bgchip{
   position:absolute;border-radius:14px;overflow:hidden;background:#fff;
-  box-shadow:0 18px 40px rgba(20,33,61,.14),0 2px 6px rgba(20,33,61,.05);
-  opacity:.5;will-change:transform;
+  box-shadow:0 18px 40px rgba(20,33,61,.16),0 2px 6px rgba(20,33,61,.06);
+  opacity:.6;will-change:transform;
 }
 .bgchip img{display:block;width:100%;height:100%;object-fit:cover}
 .bgchip::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
@@ -546,7 +581,7 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
 
 /* ---------------- camera + blackout ---------------- */
 #cam{
-  position:absolute;left:50%;top:22%;width:clamp(180px,23vw,282px);z-index:1;
+  position:absolute;left:50%;top:22%;width:clamp(180px,23vw,282px);z-index:2;
   transform:translate(-50%,-50%);transform-origin:54% 31%;
   opacity:0;pointer-events:none;will-change:transform,opacity;
   filter:drop-shadow(0 26px 32px rgba(5,9,22,.55));
@@ -570,9 +605,31 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
   border-radius:.34em;margin-right:.55em;
   box-shadow:0 0 0 1px rgba(20,33,61,.14),0 2px 5px rgba(20,33,61,.18);
 }
+/* veiled imagery behind the closing panel */
+#closeBg{
+  position:absolute;inset:-7%;z-index:0;pointer-events:none;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);
+  filter:blur(13px) saturate(1.05);opacity:.5;
+}
+#closeBg img{display:block;width:100%;height:100%;object-fit:cover}
+#closeBg::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(115% 95% at 50% 46%,rgba(20,33,61,.62),rgba(20,33,61,.88));
+}
+
 @media (max-width:819px){
   #cam{top:21%;width:clamp(150px,46vw,215px)}
-  .bgchip{opacity:.42}
+  #bg{-webkit-mask-image:none;mask-image:none}
+  .bgchip{opacity:.66;width:clamp(58px,18vw,86px) !important}
+  #bg .bgchip:nth-child(1){left:3% !important;top:10% !important}
+  #bg .bgchip:nth-child(2){left:74% !important;top:6% !important}
+  #bg .bgchip:nth-child(3){left:80% !important;top:34% !important}
+  #bg .bgchip:nth-child(4){left:1% !important;top:38% !important}
+  #bg .bgchip:nth-child(5){left:38% !important;top:4% !important}
+  #bg .bgchip:nth-child(6){left:52% !important;top:88% !important}
+  #bg .bgchip:nth-child(7){left:4% !important;top:78% !important}
+  #bg .bgchip:nth-child(8){left:66% !important;top:82% !important}
+  #closeBg{filter:blur(10px) saturate(1.05);opacity:.55}
 }
 @media (prefers-reduced-motion: reduce){
   .bgchip{animation:none !important}
@@ -682,6 +739,11 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
   </nav>
 
 <section id="story">
+  <div id="topBg" aria-hidden="true">
+    <img src="./assets/services/services-web.webp" alt="" decoding="async">
+    <span class="topBg__tint"></span>
+    <span class="topBg__veil"></span>
+  </div>
   <header id="hero">
     <div class="chips" id="chips" aria-hidden="true"></div>
     <h1 aria-label="Digital marketing that brings customers.">
@@ -729,6 +791,7 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
     </div>
 
     <div id="close">
+      <div id="closeBg" aria-hidden="true"></div>
       <div id="cam" aria-hidden="true"><img alt="" decoding="async"></div>
       <div id="track">
         <span class="stk w"><img src="./assets/services/services-voice.webp" alt="" loading="lazy" decoding="async">One studio, start to finish</span><span class="tw dim">Delhi based,</span><span class="tw dim">working worldwide.</span><span class="tw">Websites,</span><span class="stk"><img src="./assets/services/services-mobile.webp" alt="" loading="lazy" decoding="async">ads</span><span class="tw dim">and</span><span class="stk"><img src="./assets/services/services-crm.webp" alt="" loading="lazy" decoding="async">search</span><span class="tw">that bring</span><span class="tw">customers.</span><span class="brk" aria-hidden="true"></span><span class="stk r">Start a project</span>
@@ -781,6 +844,7 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
 
   /* ---------- build hero headline letters ---------- */
   var hero = document.getElementById("hero");
+  var topBg = document.getElementById("topBg");
   var chars = [];
   Array.prototype.forEach.call(hero.querySelectorAll("h1 .ln"), function(ln){
     var text = ln.getAttribute("data-line");
@@ -841,6 +905,21 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
     cards.push({el:el,x:0,y:0,r:0,s:1,o:1});
   });
 
+  /* ---------- veiled imagery behind the closing panel ---------- */
+  (function(){
+    var IMGS = [
+      "./assets/work/dashboard.webp","./assets/work/reel/14-work-06.jpg",
+      "./assets/work/product.webp","./assets/work/reel/15-work-07.jpg",
+      "./assets/services/services-seo.webp","./assets/work/checkout.webp"
+    ];
+    var box = document.getElementById("closeBg");
+    IMGS.forEach(function(src){
+      var im = document.createElement("img");
+      im.src = src; im.alt = ""; im.decoding = "async";
+      box.appendChild(im);
+    });
+  })();
+
   /* ---------- drifting background image chips ---------- */
   var bgEl = document.getElementById("bg");
   (function(){
@@ -848,7 +927,7 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
       "./assets/work/reel/10-work-02.jpg","./assets/services/services-seo.webp",
       "./assets/work/dashboard.webp","./assets/services/services-web.webp",
       "./assets/work/reel/11-work-03.jpg","./assets/services/services-mobile.webp",
-      "./assets/work/checkout.webp","./assets/work/reel/12-work-04.jpg"
+      "./assets/services/services-hrm.webp","./assets/work/reel/12-work-04.jpg"
     ];
     var SPOTS = [
       [7,17,9.4],[75,13,7.2],[85,45,8.6],[3,53,7.4],
@@ -1108,6 +1187,8 @@ html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
     var heroFade = 1 - clamp((scrolled - S.H*0.08) / (S.H*0.18), 0, 1);
     hero.style.opacity = heroFade.toFixed(3);
     hero.style.visibility = heroFade <= 0.01 ? "hidden" : "visible";
+    var bgFade = 1 - clamp((scrolled - S.H*0.10) / (S.H*0.32), 0, 1);
+    if(topBg) topBg.style.opacity = bgFade.toFixed(3);
 
     /* cards */
     var fanToScatter = eInOut(seg(p, .004, .085));
