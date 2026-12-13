@@ -218,6 +218,8 @@ a{color:inherit;text-decoration:none}
 .frame__screen{
   position:absolute;left:0;right:0;bottom:0;top:var(--chromeH);
   overflow:hidden;background:#0d1226;
+  border-radius:inherit;
+  clip-path:inset(0);
 }
 .frame__video{
   position:absolute;inset:0;width:100%;height:100%;
@@ -271,20 +273,20 @@ a{color:inherit;text-decoration:none}
 }
 #track{
   position:absolute;left:0;top:50%;transform:translateY(-50%);
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);
-  mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 96%,transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 96%,transparent 100%);
   display:flex;align-items:center;gap:0;white-space:nowrap;
   will-change:transform;
   font-family:Geist,Inter,sans-serif;font-weight:600;
   font-size:var(--tfs);letter-spacing:-.03em;color:#fff;
 }
-#track .tw{display:inline-block}
+#track .tw{display:inline-block;margin-right:.26em}
 #track .tw.dim{color:rgba(255,255,255,.42)}
 #track .stk{
   display:inline-flex;align-items:center;
   font-family:Inter,sans-serif;font-size:calc(var(--tfs) * .3);font-weight:600;
   letter-spacing:-.005em;color:var(--ink);
-  padding:.34em .66em;border-radius:.18em;margin:0 .5em;
+  padding:.34em .66em;border-radius:.18em;margin:0 .42em;
   background:#e8ebf3;box-shadow:0 .1em .3em rgba(0,0,0,.28);
 }
 #track .stk.r{background:var(--red);color:#fff}
@@ -650,16 +652,16 @@ a{color:inherit;text-decoration:none}
   function frameGeom(e){
     e = eInOut(e);
     var win = S.mobile
-      ? {t:31, l:11, r:11, b:43}
+      ? {t:26, l:7.5, r:7.5, b:44}
       : {t:21, l:27, r:27, b:45};
     return {
-      t: lerp(win.t, 0, clamp((e - .45) / .55, 0, 1)),
-      l: lerp(win.l, 0, e),
-      r: lerp(win.r, 0, e),
-      b: lerp(win.b, 0, e),
+      t: lerp(win.t, 0, clamp((e - .55) / .45, 0, 1)),
+      l: lerp(win.l, 0, clamp((e - .2) / .8, 0, 1)),
+      r: lerp(win.r, 0, clamp((e - .2) / .8, 0, 1)),
+      b: lerp(win.b, 0, clamp((e - .2) / .8, 0, 1)),
       rad: lerp(S.mobile ? 12 : 18, 0, clamp(e / .8, 0, 1)),
-      bw: lerp(S.mobile ? 8 : 10, 0, clamp((e - .55) / .45, 0, 1)),
-      chrome: 1 - clamp((e - .26) / .34, 0, 1)
+      bw: lerp(S.mobile ? 10 : 12, 0, clamp((e - .72) / .28, 0, 1)),
+      chrome: 1 - clamp((e - .46) / .26, 0, 1)
     };
   }
 
