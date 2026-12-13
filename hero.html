@@ -45,31 +45,7 @@ h1,h2{font-weight:600}
 a{color:inherit;text-decoration:none}
 
 /* ---------------- nav ---------------- */
-#navScrim{
-  position:fixed;top:0;left:0;right:0;height:118px;z-index:49;
-  pointer-events:none;opacity:0;transition:opacity .5s ease;
-  background:linear-gradient(to bottom,rgba(9,13,30,.5),rgba(9,13,30,.12) 55%,rgba(9,13,30,0));
-}
-#navScrim.on{opacity:1}
-#nav{
-  position:fixed;top:0;left:0;right:0;z-index:50;
-  display:flex;align-items:center;justify-content:space-between;
-  gap:20px;padding:20px 28px;pointer-events:none;
-  transition:color .45s ease;
-}
-#nav > *{pointer-events:auto}
-.wm{
-  font-family:Geist,Inter,sans-serif;font-weight:600;font-size:17px;
-  letter-spacing:-.02em;line-height:1;transition:color .45s ease;
-}
-.wm .ink{color:var(--ink);transition:color .45s ease}
-.wm .red{color:var(--red)}
-.nav-links{display:flex;align-items:center;gap:26px}
-.nav-links a{
-  font-size:13px;font-weight:500;letter-spacing:-.005em;
-  color:rgba(20,33,61,.55);transition:color .3s ease;
-}
-.nav-links a:hover{color:var(--ink)}
+/* hero + card CTA pill (kept) */
 .pill{
   display:inline-flex;align-items:center;gap:9px;
   background:var(--red);color:#fff;
@@ -80,10 +56,211 @@ a{color:inherit;text-decoration:none}
 }
 .pill:hover{background:var(--brand-cta-hover);transform:translateY(-1px);box-shadow:0 10px 24px rgba(191,6,3,.3)}
 .pill svg{width:13px;height:13px;display:block}
-#nav.is-dark .nav-links a{color:rgba(255,255,255,.6)}
-#nav.is-dark .nav-links a:hover{color:#fff}
-#nav.is-dark .wm .ink{color:#fff}
-
+/* ---------- nav + theme: lifted verbatim from index.html ---------- */
+.mnk-nav.mnk-nav{z-index:60}
+/* nav — the Monks bar: wordmark left, hamburger right, everything else inside
+   the overlay. Every value here is the pasted spec's where it gives one, and
+   monks.com's measured one otherwise. The only two departures are the Vortixly
+   wordmark and the hamburger at every width, both asked for. */
+.mnk-nav{--nav-ease:cubic-bezier(.455,.03,.515,.955);--nav-gutter:4.3%;
+  --nav-panel:var(--brand-panel);--nav-ink-light:var(--brand-on-panel);
+  /* the spec's one token. monks' dark theme stores the LIGHT ink in it; on this
+     cream hero it holds the ink, so the bar reads dark. Same mechanism. */
+  --themed-background:var(--ink);
+  position:absolute;top:0;left:0;right:0;z-index:5;
+  overflow-wrap:normal;word-break:normal}
+.mnk-nav,.mnk-nav *{box-sizing:border-box}
+/* the spec's .navigation-content, verbatim: transparent background, no scrim */
+.mnk-nav .navigation-content{display:flex;justify-content:space-between;align-items:center;
+  font-family:"Helvetica Now","Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:10px;line-height:11.5px;color:var(--themed-background,#eae8e4);
+  padding:30px 31.6px 30px 31.6px;cursor:crosshair;transition:all}
+.mnk-nav .logo{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;
+  font-weight:600;font-size:clamp(17px,1.5vw,19px);letter-spacing:-.02em;margin:-4px 0}
+.mnk-nav .logo svg{display:block;width:16px;height:18px;fill:currentColor}
+.mnk-nav .toggle{position:relative;display:block;width:40px;height:20px;padding:1px 6px;border:0;background:none;
+  color:inherit;cursor:pointer;z-index:1}
+.mnk-nav .toggle-line{position:absolute;top:10px;left:20px;display:block;width:34px;height:1px;
+  margin-top:-5px;border-bottom:1px solid currentColor;transform:translate(-17px,-.5px);
+  transform-origin:17px .5px;transition:transform .3s var(--nav-ease)}
+.mnk-nav .toggle-line:nth-child(2){margin-top:0}
+.mnk-nav .toggle-line:nth-child(3){margin-top:5px}
+.mnk-nav.is-open .toggle-line:nth-child(1){transform:matrix(.45754,.45754,-.707107,.707107,-17,4.5)}
+.mnk-nav.is-open .toggle-line:nth-child(2){transform:matrix(0,0,0,1,-17,-.5)}
+.mnk-nav.is-open .toggle-line:nth-child(3){transform:matrix(.45754,-.45754,.707107,.707107,-18,-5.5)}
+/* the panel is the dark surface under the bar, so the token goes back to the
+   spec's own light value while it is open (the X sits over the panel) */
+.mnk-nav.is-open{--themed-background:var(--brand-on-panel)}
+/* the X sits above the panel; the panel covers the wordmark, as on monks.com */
+/* the overlay: full-screen dark panel, wiped in from a small ellipse */
+.mnk-nav .navigation-overlay{position:fixed;inset:0;display:flex;flex-direction:column;
+  padding:30px var(--nav-gutter);background:#191715;color:var(--nav-ink-light);
+  visibility:hidden;pointer-events:none;opacity:0;clip-path:ellipse(10% 7% at 20% -10%);
+  transition:clip-path .6s var(--nav-ease),opacity .2s var(--nav-ease),visibility 0s linear .6s}
+.mnk-nav.is-open .navigation-overlay{visibility:visible;pointer-events:auto;opacity:1;
+  clip-path:ellipse(100% 100% at 35% 45%);
+  transition:clip-path .6s var(--nav-ease),opacity .2s var(--nav-ease),visibility 0s}
+.mnk-nav .navigation-overlay .label{margin:0;font-size:14px;line-height:1.15;font-weight:500}
+.mnk-nav .navigation-items{position:absolute;top:25%;left:var(--nav-gutter);right:var(--nav-gutter);
+  bottom:0;margin:0;padding:0;list-style:none;font-weight:500;font-size:30px;
+  line-height:1.15;overflow-y:auto;overscroll-behavior:contain}
+.mnk-nav .navigation-item{position:relative;box-shadow:inset 0 -1px 0 rgba(234,232,228,.25)}
+.mnk-nav .navigation-item:last-child{box-shadow:none}
+.mnk-nav .navigation-link{display:inline-block;max-width:calc(100% - 56px);padding:20px 0;
+  color:inherit;text-decoration:none;cursor:pointer}
+.mnk-nav .mobile-icon-button{display:flex;align-items:center;justify-content:center;position:absolute;
+  top:50%;right:0;width:40px;height:40px;margin-top:-20px;padding:0;border:0;border-radius:50%;
+  background:var(--nav-panel);color:var(--nav-ink-light);cursor:pointer}
+.mnk-nav .mobile-icon-button svg{width:42px;height:42px;display:block;transition:transform .3s var(--nav-ease)}
+.mnk-nav .mobile-icon-button[aria-expanded="true"] svg{transform:rotate(180deg)}
+.mnk-nav .navigation-submenu-wrapper{display:grid;grid-template-rows:0fr;opacity:0;
+  transition:grid-template-rows .35s var(--nav-ease),opacity .2s var(--nav-ease);pointer-events:none}
+.mnk-nav .navigation-item.is-open .navigation-submenu-wrapper{grid-template-rows:1fr;opacity:1;pointer-events:auto}
+.mnk-nav .navigation-submenu{overflow:hidden;min-height:0;margin:0;padding:0 30px 0 34px;
+  list-style:none;color:var(--brand-on-panel);font-size:14px;line-height:1.3}
+.mnk-nav .navigation-submenu-item{display:block}
+.mnk-nav .submenu-link{display:block;padding:10px 0;color:inherit;text-decoration:none}
+.mnk-nav .navigation-submenu-item:last-child .submenu-link{padding-bottom:17px}
+/* menu open: the page behind does not scroll */
+html.mnk-scroll-lock,html.mnk-scroll-lock body{overflow:hidden}
+/* ---------- desktop: the items live in the bar, as on monks.com ----------
+   Above 1024px the row sits inline at the right of the bar and the hamburger
+   is gone; below it nothing changes, the hamburger and the full-screen panel
+   are exactly as they were. Values are monks.com's own, from the component
+   rebuild: 15.33px at 1440 (clamped 15.1-16), 40px gaps, an 8px dot that
+   scales in on hover, a 6px chevron tick turning 135deg -> 315deg, and the
+   #2d2d2d panel with 4px radius, 20px 30px padding and a 155px minimum. */
+.mnk-nav .dot{display:none}
+.mnk-nav .dropdown-indicator{display:none}
+.mnk-nav .subitem-dot{display:none}
+/* the spec's focus rule, as written */
+.mnk-nav :focus{outline-width:initial;outline-style:none;outline-color:initial}
+.mnk-nav .logo .vx-wm{line-height:18px}
+.hero--bg .mnk-nav .vx-wm__red{color:#ff8290}
+.hero--bg .mnk-nav .navigation-submenu{color:var(--brand-on-panel)}
+/* ===== Dot-matrix light and dark theme ===== */
+.vx-theme{position:fixed!important;z-index:120!important;right:clamp(12px,2.4vw,24px)!important;bottom:clamp(12px,2.4vw,24px)!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:0!important;border:1px solid rgba(20,33,61,.16)!important;border-radius:999px!important;background:rgba(255,255,255,.92)!important;color:#14213d!important;cursor:pointer!important;box-shadow:0 6px 20px -6px rgba(20,33,61,.28)!important;transition:background .18s ease,color .18s ease,border-color .18s ease!important}
+.vx-theme:hover{background:#fff!important}
+.vx-theme:focus-visible{outline:2px solid #e63946!important;outline-offset:3px!important}
+.vx-theme__icon{grid-area:1/1!important;width:20px!important;height:20px!important;fill:currentColor!important}
+.vx-theme__moon{display:none!important}
+html[data-theme="dark"] .vx-theme{background:rgba(22,27,34,.92)!important;color:#eef1f6!important;border-color:rgba(238,241,246,.22)!important;box-shadow:0 6px 20px -6px rgba(0,0,0,.6)!important}
+html[data-theme="dark"] .vx-theme:hover{background:#1d242d!important}
+html[data-theme="dark"] .vx-theme__sun{display:none!important}
+html[data-theme="dark"] .vx-theme__moon{display:block!important}
+html[data-theme="dark"]{color-scheme:dark!important;--brand-bg:#0d1014!important;--brand-surface:#11151a!important;--brand-text:#eef1f6!important;--brand-muted:rgba(238,241,246,.78)!important;--brand-sub:rgba(238,241,246,.86)!important;--brand-panel:#171c23!important;--brand-on-panel:#eef1f6!important;--bg:var(--brand-bg)!important;--paper:var(--brand-surface)!important;--ink:var(--brand-text)!important;--mute:var(--brand-muted)!important;--sub:var(--brand-sub)!important}
+html[data-theme="dark"] body{background:#11151a!important;color:#eef1f6!important}
+html[data-theme="dark"] .dx{background:#161b22!important;--ink:#eef1f6!important;--body:#c7ccd6!important;--muted:rgba(238,241,246,.6)!important}
+html[data-theme="dark"] .capabilities{--cap-ink:#eef1f6!important;--cap-mute:#a9b1bd!important;--cap-line:#2a313a!important}
+html[data-theme="dark"] .cap-wrap{background:#161b22!important;border-color:#2a313a!important;box-shadow:none!important}
+html[data-theme="dark"] .cfq{background:#11151a!important}
+html[data-theme="dark"] .cfq-item{background:#161b22!important;border-color:#242a33!important;box-shadow:none!important}
+html[data-theme="dark"] .lc-card{background:#161b22!important;border-color:#2a313a!important;box-shadow:none!important}
+html[data-theme="dark"] .lc-in{background:#0f141a!important;border-color:#2a313a!important;color:#eef1f6!important}
+html[data-theme="dark"] .lc-in::placeholder{color:#7d8794!important}
+html[data-theme="dark"] .lc-sec{background:#0f141a!important;border-color:#2a313a!important;color:#c7ccd6!important}
+html[data-theme="dark"] .lc-sec-l{color:#d7dce4!important}
+html[data-theme="dark"] .lc-badge{background:#1d242d!important;border-color:#3a2a26!important}
+html[data-theme="dark"] .lc-h3,html[data-theme="dark"] .lc-h2{color:#f4f6f9!important}
+html[data-theme="dark"] .lc-sub,html[data-theme="dark"] .lc-eyebrow{color:#9aa3b0!important}
+html[data-theme="dark"] .lc-p{color:#c7ccd6!important}
+html[data-theme="dark"] .mq-panel{background:#161b22!important;border-color:#2a313a!important}
+html[data-theme="dark"] .cta-wrap{background:#0d1014!important}
+html[data-theme="dark"] .cfq-q{color:#eef1f6!important}
+html[data-theme="dark"] .cfq-a{color:#c7ccd6!important}
+html[data-theme="dark"] .etrust{background:#11151a!important;color:#eef1f6!important}
+html[data-theme="dark"] .et-eyebrow{color:rgba(238,241,246,.62)!important}
+html[data-theme="dark"] .et-title{color:#eef1f6!important}
+html[data-theme="dark"] .et-sub{color:rgba(238,241,246,.74)!important}
+html[data-theme="dark"] .et-seq-caption{color:#c7ccd6!important}
+html[data-theme="dark"] .et-seq-caption span{color:#e7a7b7!important}
+html[data-theme="dark"] .sw-eyebrow{color:rgba(238,241,246,.6)!important}
+html[data-theme="dark"] .sw-title{color:#eef1f6!important}
+html[data-theme="dark"] .sw-lede{color:#c7ccd6!important}
+html[data-theme="dark"] .sw-card{background:rgba(255,255,255,.94)!important;border-color:rgba(255,255,255,.28)!important;box-shadow:0 20px 40px -28px rgba(0,0,0,.9)!important}
+html[data-theme="dark"] .sw-note{color:rgba(238,241,246,.55)!important}
+html[data-theme="dark"] .sw-note a{color:#c7ccd6!important}
+html[data-theme="dark"] .ts-title{color:#eef1f6!important}
+html[data-theme="dark"] .ts-sub{color:rgba(238,241,246,.7)!important}
+html[data-theme="dark"] .ts-active-name{color:#eef1f6!important}
+html[data-theme="dark"] .ts-active-desc{color:rgba(238,241,246,.65)!important}
+html[data-theme="dark"] .ts-row span{color:rgba(238,241,246,.78)!important}
+html[data-theme="dark"] .ts-slot{background:#161b22!important;border-color:#2a313a!important}
+html[data-theme="dark"] .ts-active{border-color:#2a313a!important}
+html[data-theme="dark"] .footer{--mist:#171c24!important}
+html[data-theme="dark"] .footer__stage{background:linear-gradient(to bottom,#0d1014 0%,#151a22 58%,#1b2130 100%)!important}
+html[data-theme="dark"] .footer__stage::after{background:linear-gradient(to bottom,#0d1014 0%,rgba(13,16,20,.95) 50%,rgba(13,16,20,.7) 68%,rgba(13,16,20,0) 90%)!important}
+html[data-theme="dark"] .footer__fog{background:linear-gradient(to top,#171c24 0%,rgba(23,28,36,.6) 30%,rgba(23,28,36,0) 100%)!important}
+/* the hero keeps its video; only the light-theme dots and curve follow the theme */
+html[data-theme="dark"] .hero--bg{background:#0b0e12!important}
+html[data-theme="dark"] .mq-sub{color:rgba(238,241,246,.7)!important}
+html[data-theme="dark"] .mq-eyebrow{color:rgba(238,241,246,.6)!important}
+html[data-theme="dark"] .capabilities{--cap-red:#f87171!important}
+html[data-theme="dark"] .showcase__glow{background:#1d242d!important;opacity:.5!important}
+html[data-theme="dark"] .mq-mask path{fill:#11151a!important}
+@media (prefers-reduced-motion:reduce)
+{
+.mnk-nav .toggle-line,.mnk-nav .navigation-overlay,.mnk-nav .navigation-submenu-wrapper,
+  .mnk-nav .mobile-icon-button svg{transition:none!important}
+}
+@media (min-width:1025px)
+{
+.mnk-nav .toggle{display:none}
+.mnk-nav .mobile-icon-button{display:none}
+/* the overlay stops being a screen and becomes the row itself */
+  .mnk-nav .navigation-overlay{position:static;inset:auto;display:block;padding:0;
+    background:none;color:inherit;visibility:visible;opacity:1;pointer-events:auto;
+    clip-path:none;transition:none}
+.mnk-nav .navigation-overlay .label{display:none}
+.mnk-nav .navigation-items{position:static;inset:auto;display:flex;align-items:center;
+    margin:0;padding:0;font-size:clamp(15.1px,calc(13.33px + .139vw),16px);
+    font-weight:500;line-height:1.3;overflow:visible}
+.mnk-nav .navigation-item{display:flex;align-items:center;height:28px;margin-left:40px;
+    box-shadow:none}
+.mnk-nav .navigation-link{display:inline-block;max-width:none;padding:0}
+/* the 8px dot, 15px left of the label, scaling in when the label is hovered */
+  .mnk-nav .dot{position:absolute;top:14px;left:-15px;display:block;width:8px;height:8px;
+    border-radius:50%;background:currentColor;transform:translateY(-4px) scale(0);
+    transition:transform .25s var(--nav-ease)}
+.mnk-nav .navigation-item:hover .dot{transform:translateY(-4px) scale(1)}
+/* the chevron: a 6px corner tick, 135deg closed, 315deg open */
+  .mnk-nav .dropdown-indicator{display:block;width:44px;height:26px;padding:1px 6px 1px 0;
+    margin-left:-2px;border:0;background:none;color:inherit;cursor:pointer}
+.mnk-nav .dropdown-indicator-icon{display:inline-flex;width:6px;height:6px;
+    border-top:1px solid currentColor;border-right:1px solid currentColor;
+    transform:translateY(-3px) rotate(135deg);transform-origin:3.5px 3.5px;
+    transition:transform .3s}
+.mnk-nav .dropdown-indicator[aria-expanded="true"] .dropdown-indicator-icon{
+    transform:translateY(1.5px) rotate(315deg)}
+/* the dropdown panel */
+  .mnk-nav .navigation-submenu-wrapper{position:absolute;top:0;left:-30px;display:flex;
+    z-index:1;opacity:0;pointer-events:none;transition:opacity .08s}
+.mnk-nav .navigation-item.is-open .navigation-submenu-wrapper{opacity:1;pointer-events:auto}
+.mnk-nav .navigation-submenu{display:flex;flex-direction:column;min-width:155px;
+    overflow:visible;min-height:auto;margin:36px 0 0;padding:20px 30px;
+    background:var(--nav-panel);border-radius:4px;color:var(--brand-on-panel);
+    box-shadow:0 20px 40px -16px rgba(255,255,255,.15);font-size:14px;line-height:1.3}
+.mnk-nav .navigation-submenu-item{position:relative;display:flex;align-items:center}
+.mnk-nav .subitem-dot{position:absolute;left:0;top:5px;width:8px;height:8px;
+    border-radius:50%;background:currentColor}
+.mnk-nav .submenu-link{display:block;width:85%;padding:6px 0;transition:transform .15s}
+.mnk-nav .navigation-submenu-item:last-child .submenu-link{padding-bottom:6px}
+/* measured on monks.com: dot appears, label slides right by 19px */
+  .mnk-nav .navigation-submenu-item:hover .subitem-dot{display:block}
+.mnk-nav .navigation-submenu-item:hover .submenu-link{transform:translateX(19px)}
+}
+@media (min-width:1025px)
+{
+@supports selector(:has(*))
+{
+.mnk-nav .navigation-item:hover .dot{transform:translateY(-4px) scale(0)}
+.mnk-nav .navigation-item:has(.navigation-link:hover) .dot{transform:translateY(-4px) scale(1)}
+}
+}
+@media(prefers-reduced-motion:reduce)
+{
+.vx-theme{transition:none}
+}
 /* ---------------- story + stage ---------------- */
 #story{position:relative;height:760vh;background:var(--bg)}
 #stage{
@@ -344,18 +521,105 @@ a{color:inherit;text-decoration:none}
 </head>
 <body>
 
-<div id="navScrim" aria-hidden="true"></div>
-<nav id="nav">
-  <a class="wm" href="./index.html" aria-label="Vortixly home"><span class="ink">Vort</span><span class="red">ixly</span></a>
-  <div class="nav-links">
-    <a href="./index.html">Services</a>
-    <a href="./index.html">Work</a>
-    <a href="./index.html">Process</a>
-  </div>
-  <a class="pill" href="https://wa.me/919519612921">Start a project
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
-</nav>
+  <nav class="mnk-nav" data-mnk-nav aria-label="Primary navigation">
+    <div class="navigation-content">
+      <a class="logo" href="#" aria-label="Vortixly home"><span class="vx-wm"><span class="vx-wm__ink">Vort</span><span class="vx-wm__red">ixly</span></span></a>
+
+      <button class="vx-theme" type="button" aria-pressed="false" aria-label="Switch to dark theme">
+        <svg class="vx-theme__icon vx-theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="2.4"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
+        <svg class="vx-theme__icon vx-theme__moon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="0.9"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="0.9"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
+      </button>
+
+      <button class="toggle" type="button"
+              data-open-label="Open the menu" data-close-label="Close the menu"
+              aria-label="Open the menu" aria-expanded="false" aria-controls="vx-overlay">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+      </button>
+
+      <div class="navigation-overlay" id="vx-overlay">
+        <p class="label">Menu</p>
+
+        <ul class="navigation-items">
+
+          <li class="navigation-item has-submenu">
+            <span class="dot"></span>
+            <span class="navigation-link" id="vx-link-services">Services</span>
+            <button type="button" class="dropdown-indicator"
+                    aria-expanded="false" aria-labelledby="vx-link-services" aria-controls="vx-submenu-services">
+              <span class="dropdown-indicator-icon"></span>
+            </button>
+            <button type="button" class="mobile-icon-button"
+                    aria-expanded="false" aria-labelledby="vx-link-services" aria-controls="vx-submenu-services">
+              <svg viewBox="0 0 70 70" fill="none" stroke="currentColor" aria-hidden="true">
+                <path vector-effect="non-scaling-stroke" d="m43 32-7.897 7.897L27.207 32"/>
+              </svg>
+            </button>
+            <div class="navigation-submenu-wrapper">
+              <ul class="navigation-submenu" id="vx-submenu-services">
+                <li class="navigation-submenu-item"><span class="subitem-dot"></span><a class="submenu-link" href="#">Ads</a></li>
+                <li class="navigation-submenu-item"><span class="subitem-dot"></span><a class="submenu-link" href="#">SEO</a></li>
+                <li class="navigation-submenu-item"><span class="subitem-dot"></span><a class="submenu-link" href="#">Social</a></li>
+                <li class="navigation-submenu-item"><span class="subitem-dot"></span><a class="submenu-link" href="#">Websites</a></li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="navigation-item">
+            <span class="dot"></span>
+            <a class="navigation-link" href="#">Work</a>
+            <span class="mobile-icon-button" aria-hidden="true">
+              <svg viewBox="0 0 70 70" fill="none" stroke="currentColor">
+                <path d="M35.103 27 43 34.897l-7.897 7.896M43 35.071H26" vector-effect="non-scaling-stroke"/>
+              </svg>
+            </span>
+          </li>
+
+          <li class="navigation-item">
+            <span class="dot"></span>
+            <a class="navigation-link" href="#">Process</a>
+            <span class="mobile-icon-button" aria-hidden="true">
+              <svg viewBox="0 0 70 70" fill="none" stroke="currentColor">
+                <path d="M35.103 27 43 34.897l-7.897 7.896M43 35.071H26" vector-effect="non-scaling-stroke"/>
+              </svg>
+            </span>
+          </li>
+
+          <li class="navigation-item">
+            <span class="dot"></span>
+            <a class="navigation-link" href="#">About</a>
+            <span class="mobile-icon-button" aria-hidden="true">
+              <svg viewBox="0 0 70 70" fill="none" stroke="currentColor">
+                <path d="M35.103 27 43 34.897l-7.897 7.896M43 35.071H26" vector-effect="non-scaling-stroke"/>
+              </svg>
+            </span>
+          </li>
+
+          <li class="navigation-item">
+            <span class="dot"></span>
+            <a class="navigation-link" href="#">Contact</a>
+            <span class="mobile-icon-button" aria-hidden="true">
+              <svg viewBox="0 0 70 70" fill="none" stroke="currentColor">
+                <path d="M35.103 27 43 34.897l-7.897 7.896M43 35.071H26" vector-effect="non-scaling-stroke"/>
+              </svg>
+            </span>
+          </li>
+
+          <li class="navigation-item">
+            <span class="dot"></span>
+            <a class="navigation-link" href="https://wa.me/919519612921">Let's talk</a>
+            <span class="mobile-icon-button" aria-hidden="true">
+              <svg viewBox="0 0 70 70" fill="none" stroke="currentColor">
+                <path d="M35.103 27 43 34.897l-7.897 7.896M43 35.071H26" vector-effect="non-scaling-stroke"/>
+              </svg>
+            </span>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
 
 <section id="story">
   <header id="hero">
@@ -507,8 +771,8 @@ a{color:inherit;text-decoration:none}
   })();
 
   /* ---------- refs ---------- */
-  var navEl   = document.getElementById("nav");
-  var scrimEl = document.getElementById("navScrim");
+  var navEl   = document.querySelector("[data-mnk-nav]");
+  var scrimEl = null;
   var story   = document.getElementById("story");
   var stage   = document.getElementById("stage");
   var process = document.getElementById("process");
@@ -843,8 +1107,8 @@ a{color:inherit;text-decoration:none}
 
     /* nav dark only once the video is full-bleed, or over the closing panel */
     var navDark = (g.t < 10) || p > .89;
-    if(navDark) navEl.classList.add("is-dark"); else navEl.classList.remove("is-dark");
-    if(g.t < 15 || p > .89) scrimEl.classList.add("on"); else scrimEl.classList.remove("on");
+    if(navEl && navDark) navEl.classList.add("is-dark"); else if(navEl) navEl.classList.remove("is-dark");
+    if(scrimEl){ if(g.t < 15 || p > .89) scrimEl.classList.add("on"); else scrimEl.classList.remove("on"); }
 
     requestAnimationFrame(frameTick);
   }
@@ -853,6 +1117,132 @@ a{color:inherit;text-decoration:none}
   requestAnimationFrame(frameTick);
   // keep track width correct after fonts load
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(layoutTrack);
+})();
+
+/* ---------- nav behaviour ---------- */
+/* nav: open and close the menu, expand a submenu, keep the aria state honest. */
+(function () {
+  var nav = document.querySelector("[data-mnk-nav]");
+  if (!nav) return;
+
+  var toggle = nav.querySelector(".toggle");
+  var items = [].slice.call(nav.querySelectorAll(".navigation-item.has-submenu"));
+  var phone = window.matchMedia("(max-width: 1024px)");
+  /* a real pointer, not a finger: only there does hover open a panel */
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+  function pointerDesktop() { return !phone.matches && fine.matches; }
+
+  function setMenu(open) {
+    nav.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? toggle.dataset.closeLabel : toggle.dataset.openLabel);
+    document.documentElement.classList.toggle("mnk-scroll-lock", open && phone.matches);
+    if (!open) closeSubmenus();
+  }
+
+  function setItem(item, open) {
+    item.classList.toggle("is-open", open);
+    [].forEach.call(item.querySelectorAll("[aria-expanded]"), function (btn) {
+      btn.setAttribute("aria-expanded", String(open));
+    });
+  }
+
+  function closeSubmenus(except) {
+    items.forEach(function (item) {
+      if (item !== except) setItem(item, false);
+    });
+  }
+
+  toggle.addEventListener("click", function () {
+    setMenu(!nav.classList.contains("is-open"));
+  });
+
+  /* Hover opens the panel and leaving closes it. The panel is a child of the
+     item, so moving from the trigger down into it never fires mouseleave: no
+     gap flicker. Focus opens it too, so Tab reaches the links without a click. */
+  items.forEach(function (item) {
+    item.addEventListener("mouseenter", function () {
+      if (!pointerDesktop()) return;
+      closeSubmenus(item);
+      setItem(item, true);
+    });
+    item.addEventListener("mouseleave", function () {
+      if (!pointerDesktop()) return;
+      if (item.contains(document.activeElement)) return;
+      setItem(item, false);
+    });
+    item.addEventListener("focusin", function () {
+      if (!pointerDesktop()) return;
+      closeSubmenus(item);
+      setItem(item, true);
+    });
+    item.addEventListener("focusout", function (event) {
+      if (!pointerDesktop()) return;
+      var next = event.relatedTarget;
+      if (next && item.contains(next)) return;
+      if (item.matches(":hover")) return;
+      setItem(item, false);
+    });
+  });
+
+  items.forEach(function (item) {
+    [].forEach.call(item.querySelectorAll(".dropdown-indicator, .mobile-icon-button"), function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        /* with a pointer, hover already opened it: a click should not snatch it
+           away from under the cursor. It reopens a panel closed by Escape. */
+        if (pointerDesktop() && item.classList.contains("is-open")) return;
+        var open = !item.classList.contains("is-open");
+        closeSubmenus(open ? item : null);
+        setItem(item, open);
+      });
+    });
+  });
+
+  document.addEventListener("click", function (event) {
+    if (!nav.contains(event.target)) closeSubmenus();
+  });
+
+  /* leaving the desktop layout with a dropdown open would leave it hanging */
+  phone.addEventListener("change", function (event) {
+    if (!event.matches) { setMenu(false); closeSubmenus(); }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    if (nav.classList.contains("is-open")) {
+      setMenu(false);
+      toggle.focus();
+    } else {
+      closeSubmenus();
+    }
+  });
+})();
+/* ---------- theme behaviour ---------- */
+(function () {
+  "use strict";
+  var KEY = "vx-theme";
+  var root = document.documentElement;
+  var btn = document.querySelector(".vx-theme");
+  function apply(theme) {
+    root.setAttribute("data-theme", theme);
+    if (!btn) return;
+    var dark = theme === "dark";
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    btn.title = dark ? "Switch to light theme" : "Switch to dark theme";
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var system = window.matchMedia("(prefers-color-scheme: dark)");
+  apply(saved === "dark" || saved === "light" ? saved : (system.matches ? "dark" : "light"));
+  if (btn) {
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
+  }
 })();
 </script>
 </body>
