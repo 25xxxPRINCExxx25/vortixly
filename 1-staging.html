@@ -1678,6 +1678,15 @@ html[data-theme="dark"] #vxhs-topBg .vxhs-topBg__veil{
 @media(max-width:759px) and (prefers-reduced-motion:reduce){
   #vxhs-story #vxhs-hero{padding:120px 18px 68px}
 }
+
+/* Paint the final camera in front of the page until only the lens fills the viewport. */
+#vxhs-story #vxhs-close{position:fixed;inset:0;z-index:18;height:100svh;contain:paint;visibility:hidden}
+#vxhs-story #vxhs-close:not(.vxhs-on){pointer-events:none!important}
+#vxhs-story #vxhs-cam{transform-origin:56.4% 29.2%}
+#tech-stack[data-vxhs-portal]{position:relative;z-index:19;background:var(--vxhs-portal-bg);box-shadow:0 0 0 200vmax var(--vxhs-portal-bg);transform-origin:0 0;transform:translate3d(var(--vxhs-portal-x),var(--vxhs-portal-y),0) scale(var(--vxhs-portal-scale));clip-path:circle(var(--vxhs-portal-aperture));pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  #vxhs-story #vxhs-close{position:relative;height:auto;visibility:visible}
+}
 </style>
 <section id="vxhs-story" aria-labelledby="vxhs-headline">
   <nav class="mnk-nav" data-mnk-nav aria-label="Primary navigation">
@@ -1832,15 +1841,15 @@ html[data-theme="dark"] #vxhs-topBg .vxhs-topBg__veil{
       </div>
     </div>
 
+  </div>
     <div id="vxhs-close">
       <div id="vxhs-closeBg" aria-hidden="true"></div>
       <div id="vxhs-cam" aria-hidden="true"><img alt="" decoding="async"></div>
       <div id="vxhs-track">
         <span class="vxhs-stk vxhs-w"><img src="./assets/services/services-voice.webp" alt="" loading="lazy" decoding="async">One studio, start to finish</span><span class="vxhs-tw vxhs-dim">Delhi based,</span><span class="vxhs-tw vxhs-dim">working worldwide.</span><span class="vxhs-tw">Websites,</span><span class="vxhs-stk"><img src="./assets/services/services-mobile.webp" alt="" loading="lazy" decoding="async">ads</span><span class="vxhs-tw vxhs-dim">and</span><span class="vxhs-stk"><img src="./assets/services/services-crm.webp" alt="" loading="lazy" decoding="async">search</span><span class="vxhs-tw">that bring</span><span class="vxhs-tw">customers.</span><span class="vxhs-brk" aria-hidden="true"></span><span class="vxhs-stk vxhs-r">Start a project</span>
       </div>
-      <div id="vxhs-blackout" aria-hidden="true"></div>
+      
     </div>
-  </div>
 </section>
 <script>
 (function(){
@@ -2009,7 +2018,7 @@ html[data-theme="dark"] #vxhs-topBg .vxhs-topBg__veil{
   var edge    = document.getElementById("vxhs-frameEdge");
   var closeEl = document.getElementById("vxhs-close");
   var camEl   = document.getElementById("vxhs-cam");
-  var blackoutEl = document.getElementById("vxhs-blackout");
+  var scene, wasPortaling = false;
   var track   = document.getElementById("vxhs-track");
   var sub     = document.getElementById("vxhs-heroSub");
   var heroCta = document.getElementById("vxhs-heroCta");
@@ -2208,11 +2217,20 @@ html[data-theme="dark"] #vxhs-topBg .vxhs-topBg__veil{
   var introDone = false;
 
   var suspended = false;
+  function clearPortal(){
+    if(!wasPortaling) return;
+    scene.removeAttribute('data-vxhs-portal');
+    ['--vxhs-portal-x','--vxhs-portal-y','--vxhs-portal-scale','--vxhs-portal-aperture','--vxhs-portal-bg'].forEach(function(k){scene.style.removeProperty(k);});
+    wasPortaling = false;
+  }
   function frameTick(now){
     var dt = Math.min(64, now - last); last = now;
     var visible = story.getBoundingClientRect();
     story.toggleAttribute("data-vxhs-scrolling", visible.top <= 0 && visible.bottom > 0);
-    if(visible.bottom < 0 || visible.top >= window.innerHeight){
+    if(visible.bottom <= .5 || visible.top >= window.innerHeight){
+      clearPortal();
+      closeEl.style.opacity = '0';
+      closeEl.style.visibility = 'hidden';
       if(videoPlaying){video.pause(); videoPlaying = false;}
       if('IntersectionObserver' in window){suspended = true;return;}
       requestAnimationFrame(frameTick);return;
@@ -2231,6 +2249,7 @@ html[data-theme="dark"] #vxhs-topBg .vxhs-topBg__veil{
     var k = 1 - Math.pow(1 - 0.14, dt / 16.67);
     pSmooth += (pRaw - pSmooth) * k;
     var p = reveal > 0 ? pRaw : Math.min(.952,pSmooth);
+    closeEl.style.visibility = 'visible';
 
     /* hero scroll-away */
     var scrolled = y - storyTop;
@@ -2365,29 +2384,51 @@ html[data-theme="dark"] #vxhs-topBg .vxhs-topBg__veil{
     /* drifting background chips fade out as the card beat starts */
     bgEl.style.opacity = (1 - seg(p, .015, .115)).toFixed(3);
 
-    /* camera: yaw + bob, then zoom into its own lens to black */
+    /* The final zoom looks through the actual section. Only its temporary paint
+       moves; its normal document position and all live content stay in place. */
     var camIn = clamp(seg(p, .912, .942), 0, 1);
-    var yaw = lerp(-10, 10, eInOut(seg(p, .925, .965)));
-    var bob = Math.sin(now / 1000 * 1.6) * 6;
-    var zoomGate = co > .9 ? 1 : 0;
-    var q = Math.pow(clamp(seg(p, .952, .996), 0, 1), 1.35) * zoomGate;
-    var camScale = lerp(.88, 1, camIn) * (1 + q * q * 28);
-    camEl.style.opacity = (co * camIn).toFixed(3);
-    var lensDx = 0, lensDy = 0;
-    if(q > 0.001){
-      var bw = camEl.offsetWidth, bh = camEl.offsetHeight;
-      var lensY = camEl.offsetTop - bh / 2 + bh * 0.31;
-      var lensX = camEl.offsetLeft - bw / 2 + bw * 0.54;
-      lensDy = q * (S.H / 2 - lensY);
-      lensDx = q * (S.W / 2 - lensX);
-    }
-    camEl.style.transform = "translate3d(" + (-lensDx).toFixed(2) + "px," + (bob + lensDy).toFixed(2) + "px,0) translate(-50%,-50%) perspective(900px) rotateY(" + yaw.toFixed(2) + "deg) scale(" + camScale.toFixed(4) + ")";
-    blackoutEl.style.opacity = clamp((q - .45) / .40, 0, 1).toFixed(3);
+    var bw = camEl.offsetWidth, bh = camEl.offsetHeight;
+    var apertureR = Math.max(1,bw*.138);
+    var naturalX = (S.W-bw)/2 + bw*.564;
+    var naturalY = camEl.offsetTop - bh/2 + bh*.292;
+    var travel = eInOut(reveal);
+    var align = eGlide(reveal);
+    var lensX = lerp(naturalX, S.W/2, align);
+    var bob = (1-reveal) * Math.sin(now/1000*1.6)*6;
+    var lensY = lerp(naturalY + bob, S.H/2, align);
+    var diagonal = Math.hypot(S.W/2,S.H/2)+12;
+    var scale = Math.pow(diagonal/apertureR,travel);
+    var radius = apertureR*scale;
+    var x = lensX-naturalX, dy = lensY-naturalY;
+    var cameraFade = 1 - seg(reveal,.91,.998);
+    camEl.style.opacity = (co*camIn*cameraFade).toFixed(3);
+    camEl.style.transformOrigin = '56.4% 29.2%';
+    camEl.style.transform = 'translate3d('+x.toFixed(3)+'px,'+dy.toFixed(3)+'px,0) translate(-50%,-50%) scale('+scale.toFixed(4)+')';
+    track.style.opacity = (co*(1-seg(reveal,.015,.28))).toFixed(3);
+    track.style.visibility = reveal > .28 ? 'hidden' : 'visible';
+    if(scene && co && reveal >= 0 && reveal < 1 && camIn>.96 && bw>0 && bh>0){
+      var originalW = scene.offsetWidth;
+      var originY = visible.bottom;
+      var sceneScale = lerp(Math.min(.36,apertureR*2/(S.mobile ? 245:355)),1,travel);
+      var midX = lerp(S.mobile ? originalW*.39 : originalW*.35, originalW/2, travel);
+      var midY = lerp(S.H*(S.mobile?.21:.30), S.H/2, travel);
+      var sceneX = lensX - midX*sceneScale;
+      var sceneY = lensY - midY*sceneScale - originY;
+      scene.style.setProperty('--vxhs-portal-x',sceneX.toFixed(4)+'px');
+      scene.style.setProperty('--vxhs-portal-y',sceneY.toFixed(4)+'px');
+      scene.style.setProperty('--vxhs-portal-scale',sceneScale.toFixed(5));
+      scene.style.setProperty('--vxhs-portal-aperture',(radius/sceneScale).toFixed(3)+'px at '+midX.toFixed(3)+'px '+midY.toFixed(3)+'px');
+      scene.style.setProperty('--vxhs-portal-bg','var(--brand-surface)');
+      scene.setAttribute('data-vxhs-portal','');
+      wasPortaling = true;
+    } else clearPortal();
 
     requestAnimationFrame(frameTick);
   }
 
   measure();
+  scene = document.getElementById('tech-stack');
+  if(!scene) document.addEventListener('DOMContentLoaded',function(){scene=document.getElementById('tech-stack');},{once:true});
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     hero.querySelectorAll('.vxhs-ch').forEach(function(el){el.classList.add('vxhs-on');});
     sub.classList.add('vxhs-in'); heroCta.classList.add('vxhs-in');
