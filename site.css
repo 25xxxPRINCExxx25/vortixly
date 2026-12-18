@@ -1568,3 +1568,8 @@ html[data-theme="dark"] .vxph h1 .acc,html[data-theme="dark"] .vxsec__head h2 .a
 @media (max-width:820px){
   .vxh{z-index:90}
 }
+@media (max-width:820px){
+  .vxh__drawer{position:absolute;top:100%;left:0;right:0;padding:6px var(--vx-gutter) 18px;
+    max-height:calc(100vh - 60px);overflow:auto;z-index:79}
+  .vxh__burger[aria-expanded="true"]{background:var(--vx-line-soft)}
+}
