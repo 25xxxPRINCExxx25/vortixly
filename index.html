@@ -716,13 +716,13 @@ var books=DATA.map(function(d,i){
   stage.appendChild(el);
   var sh=document.createElement('i');sh.className='bs';shL.appendChild(sh);
   var p={},v={},t={};KEYS.forEach(function(k){p[k]=0;v[k]=0;t[k]=0});
-  return {i:i,d:d,el:el,sh:sh,p:p,v:v,t:t,tilt:TILT[i],seed:Math.sin(i*91.7)*.5+.5,active:true,rel:false,fa:0,es:1};
+  return {i:i,d:d,el:el,sh:sh,p:p,v:v,t:t,tilt:TILT[i%TILT.length],seed:Math.sin(i*91.7)*.5+.5,active:true,rel:false,fa:0,es:1};
 });
 
 function buildRing(){
   var N=720,cx=W/2,cy=.53*H;
   var top=(mobile?64:84)+BH*.5, bot=H-(mobile?70:34)-BH*.5;
-  var a=mobile?Math.max(40,W/2-BW*.45-8):Math.max(40,W/2-BW*.62-30);
+  var a=mobile?Math.max(40,W/2-BW*.58-10):Math.max(40,W/2-BW*.62-30);
   var b=Math.max(40,Math.min(cy-top,bot-cy));
   pts=[];lens=[0];
   for(var k=0;k<=N;k++){var t=k/N*Math.PI*2,c=Math.cos(t),s=Math.sin(t);
