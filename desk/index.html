@@ -22,19 +22,17 @@
   body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   input,textarea,select{font:inherit;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;outline:none}
-  input:focus,textarea:focus{border-color:rgba(232,64,47,.55);background:var(--panel-3)}
+  input:focus,textarea:focus,select:focus{border-color:rgba(232,64,47,.55);background:var(--panel-3)}
   textarea{resize:none;line-height:1.55}
   ::placeholder{color:#5F5A54}
   .app{display:flex;height:100vh;overflow:hidden}
-
-  /* sidebar */
-  .side{width:236px;flex:0 0 236px;border-right:1px solid var(--line);background:#0C0C0E;display:flex;flex-direction:column;padding:20px 14px 16px}
-  .brand{display:flex;align-items:baseline;gap:9px;padding:0 8px 22px}
+  .side{width:236px;flex:0 0 236px;border-right:1px solid var(--line);background:#0C0C0E;display:flex;flex-direction:column;padding:20px 14px 16px;overflow-y:auto}
+  .brand{display:flex;align-items:baseline;gap:9px;padding:0 8px 20px}
   .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;margin-right:8px;transform:translateY(-1px)}
   .brand .mark{font-size:14.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
   .brand .sub{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted-2);border-left:1px solid var(--line);padding-left:9px}
-  .nav{display:flex;flex-direction:column;gap:3px}
-  .nav button{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;color:var(--muted);font-size:13.6px;text-align:left;letter-spacing:.005em}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav button{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:9px;color:var(--muted);font-size:13.4px;text-align:left}
   .nav button:hover{background:var(--panel-2);color:var(--ink)}
   .nav button[aria-current="true"]{background:var(--panel-3);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
   .nav .n-dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45;flex:0 0 auto}
@@ -46,8 +44,6 @@
   .pip{width:6px;height:6px;border-radius:50%;background:var(--muted-2);flex:0 0 auto}
   .pip.on{background:var(--green);box-shadow:0 0 0 3px rgba(91,185,140,.14)}
   .side-foot .tiny{font-size:11px;color:var(--muted-2);margin-top:6px;line-height:1.45}
-
-  /* main */
   .main{flex:1;display:flex;flex-direction:column;min-width:0}
   .top{display:flex;align-items:center;gap:14px;padding:16px 28px;border-bottom:1px solid var(--line);min-height:66px}
   .top h1{font-size:17px;font-weight:600;letter-spacing:-.01em}
@@ -60,35 +56,32 @@
   .btn-sm{padding:6px 11px;font-size:12.4px;border-radius:8px}
   .btn-ghost{border-color:transparent;background:transparent;color:var(--muted)}
   .btn-ghost:hover{background:var(--panel-2);color:var(--ink)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
   .body{flex:1;overflow-y:auto;padding:24px 28px 40px}
   .wrap{max-width:1080px;margin:0 auto}
-
   .chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);white-space:nowrap}
   .chip .pip{width:5px;height:5px}
   .chip-run{color:var(--blue);border-color:rgba(108,155,232,.35);background:var(--blue-soft)}
   .chip-run .pip{background:var(--blue)}
-  .chip-queue{color:var(--muted)}
   .chip-perm{color:var(--amber);border-color:rgba(224,163,60,.36);background:var(--amber-soft)}
   .chip-perm .pip{background:var(--amber)}
   .chip-done{color:var(--green);border-color:rgba(91,185,140,.34);background:var(--green-soft)}
   .chip-done .pip{background:var(--green)}
-
-  /* chat */
-  .chat{display:flex;flex-direction:column;gap:16px;margin-bottom:22px}
-  .msg{display:flex;gap:12px;max-width:78%}
-  .msg .who{width:26px;height:26px;border-radius:8px;flex:0 0 26px;display:grid;place-items:center;font-size:10.5px;font-weight:700;letter-spacing:.03em;background:var(--panel-3);border:1px solid var(--line);color:var(--muted)}
+  .chip-live{color:#fff;border-color:var(--red);background:var(--red)}
+  .chip-demo{color:var(--amber);border-color:rgba(224,163,60,.36);background:var(--amber-soft)}
+  .chat{display:flex;flex-direction:column;gap:15px;margin-bottom:20px}
+  .msg{display:flex;gap:12px;max-width:80%}
+  .msg .who{width:26px;height:26px;border-radius:8px;flex:0 0 26px;display:grid;place-items:center;font-size:10.5px;font-weight:700;background:var(--panel-3);border:1px solid var(--line);color:var(--muted)}
   .msg.agent .who{background:var(--red-soft);border-color:rgba(232,64,47,.35);color:#FF9A8E}
-  .bubble{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:12px 15px;font-size:14.2px;line-height:1.6;color:#E6E1D9}
+  .bubble{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:12px 15px;font-size:14.2px;line-height:1.6;color:#E6E1D9;white-space:pre-wrap}
   .msg.user{margin-left:auto;flex-direction:row-reverse}
   .msg.user .bubble{background:var(--panel-2);border-color:var(--line);color:var(--ink)}
   .composer{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:12px}
-  .composer textarea{min-height:66px;background:transparent;border:0;padding:2px 4px;font-size:14.4px}
+  .composer textarea{min-height:62px;background:transparent;border:0;padding:2px 4px;font-size:14.4px}
   .composer textarea:focus{background:transparent}
   .composer .row{display:flex;align-items:center;gap:10px;padding:6px 4px 0}
   .composer .hintline{font-size:11.8px;color:var(--muted-2)}
   .composer .row .spacer{flex:1}
-
-  /* queue */
   .panel{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);overflow:hidden;margin-top:8px}
   .panel-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line-soft)}
   .panel-head .t{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);font-weight:600}
@@ -100,8 +93,6 @@
   .qrow .next{font-size:11.8px;color:var(--muted-2);margin-top:2px}
   .qrow .spacer{flex:1}
   .empty{padding:26px 16px;color:var(--muted-2);font-size:13.4px}
-
-  /* implementation */
   .cols{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
   .tasklist{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);overflow:hidden}
   .tasklist button{display:block;width:100%;text-align:left;padding:13px 15px;border-top:1px solid var(--line-soft)}
@@ -112,18 +103,19 @@
   .tasklist .t2{font-size:11.5px;color:var(--muted-2);margin-top:3px}
   .card{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
   .card .label{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);font-weight:600;margin-bottom:9px}
-  .card .given{font-size:14.4px;color:#E6E1D9;line-height:1.65}
+  .card .given{font-size:14.2px;color:#E6E1D9;line-height:1.65;white-space:pre-wrap}
+  .out{font-size:13.6px;color:#DCD7CF;line-height:1.65;white-space:pre-wrap;font-family:var(--sans)}
+  .out code{font-family:var(--mono);font-size:12.4px}
   .plan{margin:0;padding:0;list-style:none}
   .plan li{display:flex;gap:11px;padding:9px 0;border-top:1px solid var(--line-soft);font-size:13.6px;color:#DCD7CF}
   .plan li:first-child{border-top:0}
   .plan .k{font-family:var(--mono);font-size:11px;color:var(--muted-2);padding-top:2px;width:22px;flex:0 0 22px}
-  .log{font-family:var(--mono);font-size:12.2px;color:var(--muted);line-height:1.85}
+  .log{font-family:var(--mono);font-size:12.2px;color:var(--muted);line-height:1.8}
   .log .ts{color:var(--muted-2)}
   .log .l-done{color:#C9C4BC}
   .log .l-run{color:var(--blue)}
   .log .l-perm{color:var(--amber)}
-
-  /* pipeline */
+  .log .l-err{color:#FF8A7A}
   .pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
   .stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 11px;min-height:170px}
   .stage.now{border-color:rgba(232,64,47,.35)}
@@ -135,44 +127,62 @@
   .pcard .pm{font-size:11px;color:var(--muted-2);margin-top:6px}
   .stage-empty{font-size:11.6px;color:#4F4A45}
   .pipe-foot{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:12.2px;color:var(--muted-2)}
-
-  /* messaging + connect */
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .chan{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:18px 20px}
   .chan-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
-  .chan-ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--panel-3);border:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.03em}
+  .chan-ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--panel-3);border:1px solid var(--line);font-size:12px;font-weight:700}
   .chan-name{font-size:14.6px;font-weight:600}
   .chan-sub{font-size:12.2px;color:var(--muted-2);margin-top:1px}
   .chan p{font-size:13.4px;color:var(--muted);line-height:1.6;margin-bottom:14px}
   .kv{display:flex;gap:10px;font-size:12.8px;color:var(--muted);padding:6px 0;border-top:1px solid var(--line-soft)}
-  .kv .k{color:var(--muted-2);width:104px;flex:0 0 104px}
+  .kv .k{color:var(--muted-2);width:110px;flex:0 0 110px}
   .field{margin-bottom:13px}
   .field .lab{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);font-weight:600;margin-bottom:7px}
   .field .note{font-size:11.8px;color:var(--muted-2);margin-top:6px}
   .modal-wrap{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.62)}
   .modal-wrap.on{display:flex}
   .modal{width:min(470px,100%);background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+  .modal.wide{width:min(920px,96vw)}
   .modal .mh{padding:20px 22px 2px}
   .modal .mt{font-size:17.5px;font-weight:600;letter-spacing:-.01em}
   .modal .ms{font-size:12.8px;color:var(--muted);margin-top:5px}
   .modal .mb{padding:16px 22px 2px}
-  .modal .mf{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px 20px}
+  .modal .mf{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px 20px;align-items:center}
+  .modal .mf .spacer{flex:1}
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);opacity:0;pointer-events:none;transition:all .2s;background:#1B1B20;border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:13px;z-index:80;display:flex;align-items:center;gap:9px}
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .toast .pip{background:var(--green)}
-  @media (max-width:1150px){ .cols{grid-template-columns:1fr} .pipe{grid-template-columns:repeat(3,1fr)} .grid2{grid-template-columns:1fr} }
+  .skill{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .skill-head{display:flex;align-items:center;gap:12px}
+  .skill-name{font-size:14.4px;font-weight:600}
+  .skill-sub{font-size:12px;color:var(--muted-2);margin-top:2px}
+  .skill-body{font-family:var(--mono);font-size:12.2px;color:var(--muted);margin-top:10px;max-height:120px;overflow:hidden;white-space:pre-wrap;line-height:1.6}
+  .switch{width:38px;height:21px;border-radius:20px;background:var(--panel-4);border:1px solid var(--line);position:relative;flex:0 0 38px}
+  .switch i{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#8C867E;transition:all .15s}
+  .switch.on{background:rgba(232,64,47,.3);border-color:rgba(232,64,47,.6)}
+  .switch.on i{left:19px;background:var(--red)}
+  .rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rep{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 18px}
+  .rep h3{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+  .stat{display:flex;align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid var(--line-soft);font-size:13.2px;color:#DCD7CF}
+  .stat .num{font-family:var(--mono);font-size:15px;color:var(--ink);min-width:24px}
+  .stat .k{color:var(--muted)}
+  .rep .none{font-size:12.6px;color:var(--muted-2);line-height:1.6}
+  .rep .task{font-size:12.4px;color:var(--muted);padding:5px 0;border-top:1px solid var(--line-soft)}
+  .period{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .period button{font-size:12.6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .period button[aria-selected="true"]{background:var(--panel-3);color:var(--ink);border-color:rgba(255,255,255,.2)}
+  iframe.preview{width:100%;height:60vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+  @media (max-width:1150px){ .cols{grid-template-columns:1fr} .pipe{grid-template-columns:repeat(3,1fr)} .grid2{grid-template-columns:1fr} .rep-grid{grid-template-columns:1fr} }
   @media (max-width:760px){
     .app{flex-direction:column;height:auto;min-height:100vh}
-    .side{width:100%;flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:25;background:#0C0C0E;overflow-x:auto;-webkit-overflow-scrolling:touch}
-    .brand{padding:0 10px 0 2px;flex:0 0 auto}
+    .side{width:100%;flex:0 0 auto;flex-direction:row;align-items:center;gap:4px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:25;background:#0C0C0E;overflow-x:auto}
+    .brand{padding:0 8px 0 2px;flex:0 0 auto}
     .brand .sub{display:none}
-    .brand .mark{font-size:11.4px;letter-spacing:.14em}
-    .nav{flex-direction:row;gap:3px}
-    .nav button{padding:7px 10px;font-size:12.4px;white-space:nowrap}
-    .nav .badge{display:none}
-    .nav .n-dot{display:none}
-    .nav button{padding:6px 8px;font-size:11.8px}
-    .nav{gap:2px}
+    .brand .mark{font-size:11.2px;letter-spacing:.12em}
+    .nav{flex-direction:row;gap:2px}
+    .nav button{padding:6px 7px;font-size:11.4px;white-space:nowrap}
+    .nav .badge,.nav .n-dot{display:none}
     .lbl-full{display:none}
     .lbl-short{display:inline}
     .side-foot{display:none}
@@ -182,11 +192,9 @@
     .top .sub{font-size:12px}
     .body{padding:14px 12px 110px}
     .pipe{grid-template-columns:repeat(2,1fr)}
-    .cols{grid-template-columns:1fr}
-    .grid2{grid-template-columns:1fr}
+    .cols,.grid2,.rep-grid{grid-template-columns:1fr}
     .msg{max-width:100%}
     .card{padding:14px 15px}
-    .panel-head{padding:12px 13px}
     .qrow{padding:11px 13px}
     .composer{position:sticky;bottom:10px;background:var(--panel)}
     .stage{min-height:120px}
@@ -198,383 +206,859 @@
   <aside class="side">
     <div class="brand"><span><span class="dot"></span><span class="mark">Vortixly</span></span><span class="sub">Desk</span></div>
     <nav class="nav" id="nav">
-      <button data-view="chat" aria-current="true"><span class="n-dot"></span>Chat<span class="badge" id="nav-running">0</span></button>
+      <button data-view="chat" aria-current="true"><span class="n-dot"></span><span class="lbl-full">Chat</span><span class="lbl-short">Chat</span><span class="badge" id="nav-running">0</span></button>
       <button data-view="impl"><span class="n-dot"></span><span class="lbl-full">Implementation</span><span class="lbl-short">Impl</span></button>
-      <button data-view="pipe"><span class="n-dot"></span>Pipeline<span class="badge" id="nav-perm">0</span></button>
+      <button data-view="pipe"><span class="n-dot"></span><span class="lbl-full">Pipeline</span><span class="lbl-short">Pipe</span><span class="badge" id="nav-perm">0</span></button>
+      <button data-view="skills"><span class="n-dot"></span><span class="lbl-full">Skills</span><span class="lbl-short">Skills</span><span class="badge" id="nav-skills">0</span></button>
       <button data-view="msg"><span class="n-dot"></span><span class="lbl-full">Messaging</span><span class="lbl-short">Msg</span></button>
+      <button data-view="rep"><span class="n-dot"></span><span class="lbl-full">Reports</span><span class="lbl-short">Rep</span></button>
       <button data-view="connect"><span class="n-dot"></span><span class="lbl-full">Connect agent</span><span class="lbl-short">Agent</span></button>
     </nav>
     <div class="side-foot">
       <div class="agent-state"><span class="pip" id="side-pip"></span><span id="side-agent">No agent connected</span></div>
-      <div class="tiny" id="side-note">Connect an agent to start giving it work.</div>
+      <div class="tiny" id="side-note">Connect a key to run the agent live.</div>
       <button class="btn btn-ghost btn-sm" id="reset-demo" style="margin-top:8px;padding:4px 6px;font-size:11.4px;color:#6F6A63">Clear this demo</button>
     </div>
   </aside>
-
   <div class="main">
     <div class="top">
       <div><h1 id="view-title">Chat</h1><div class="sub" id="view-sub">Give the agent work in plain words.</div></div>
       <div class="spacer"></div>
+      <div id="mode-chip"></div>
       <div id="top-actions"></div>
     </div>
     <div class="body"><div class="wrap" id="view"></div></div>
   </div>
 </div>
-
 <div class="modal-wrap" id="modal-wrap"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"><span class="pip"></span><span id="toast-text"></span></div>
-
 <script>
 (function(){
-  "use strict";
-  var KEY="vortixly-desk-v2";
-  var STAGES=[
-    {k:"research",  n:"Research",           d:"Looked for what already exists on this"},
-    {k:"read",      n:"Read about it",      d:"Read the brief and the sources that matter"},
-    {k:"work",      n:"Do the work",        d:"Wrote the change in plain words"},
-    {k:"implement", n:"Implement",          d:"Applied it and checked the result"},
-    {k:"permission",n:"Ask for permission", d:"Waiting for your approval before it goes out"},
-    {k:"done",      n:"Done",               d:"Finished and recorded"}
+"use strict";
+var KEY="vortixly-desk-v3";
+var STAGES=[
+  {k:"research",  n:"Research",           d:"Works out what it needs to know first"},
+  {k:"read",      n:"Read about it",      d:"Reads the brief and settles the facts"},
+  {k:"work",      n:"Do the work",        d:"Produces the actual deliverable"},
+  {k:"implement", n:"Implement",          d:"Applies it and checks the result"},
+  {k:"permission",n:"Ask for permission", d:"Stops and asks you before it goes out"},
+  {k:"done",      n:"Done",               d:"Records the finished work"}
+];
+var PROVIDERS={
+  gemini:{label:"Google Gemini",model:"gemini-3.5-flash-lite",keyHint:"AIza..."},
+  openai:{label:"OpenAI",model:"gpt-4o-mini",keyHint:"sk-..."},
+  anthropic:{label:"Anthropic",model:"claude-3-5-sonnet-latest",keyHint:"sk-ant-..."}
+};
+var S={
+  tasks:[], skills:[], view:"chat", implTask:null,
+  agent:{provider:"gemini",model:"",key:"",connected:false,name:"Desk agent",verifiedAt:null},
+  chans:{linkedin:{connected:false,account:""},whatsapp:{connected:false,account:""}},
+  report:{period:"today",from:"",to:""}
+};
+
+function uid(p){return p+"-"+Math.random().toString(36).slice(2,9);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function clock(ts){var d=new Date(ts);return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0")+":"+d.getSeconds().toString().padStart(2,"0");}
+function day(ts){var d=new Date(ts);return d.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({tasks:S.tasks,skills:S.skills,agent:S.agent,chans:S.chans}));}catch(e){}}
+function load(){
+  try{
+    var r=localStorage.getItem(KEY);
+    if(r){
+      var d=JSON.parse(r);
+      S.tasks=d.tasks||[]; S.skills=d.skills||[]; S.agent=d.agent||S.agent; S.chans=d.chans||S.chans;
+    }
+  }catch(e){}
+  if(!S.skills||!S.skills.length) S.skills=seedSkills();
+}
+function seedSkills(){
+  return [
+    {id:uid("sk"),name:"Brand voice",on:true,body:"# Brand voice\n\nWrite the way a busy operator talks: short sentences, plain words, no filler.\n\n- Never open with \"I hope this helps\" or \"Great question\".\n- One idea per paragraph.\n- If a number is not known, say it is not known. Never invent one.\n- Address the reader as \"you\"."},
+    {id:uid("sk"),name:"Client updates",on:true,body:"# Client updates\n\nEvery client-facing message follows this shape:\n\n1. What changed, in one line.\n2. What you need from them, if anything.\n3. When you will next update them.\n\nNo jargon, no apologies, no summary of the whole project."}
   ];
-  var S={ tasks:[], view:"chat", implTask:null, agent:{connected:false,name:"",endpoint:"",key:""}, chans:{linkedin:{connected:false,account:""}, whatsapp:{connected:false,account:""}} };
+}
+function toast(t){var el=document.getElementById("toast");document.getElementById("toast-text").textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){el.classList.remove("on");},2800);}
+function taskOf(id){return S.tasks.filter(function(t){return t.id===id;})[0];}
+function stageIndex(k){for(var i=0;i<STAGES.length;i++)if(STAGES[i].k===k)return i;return 0;}
+function running(){return S.tasks.filter(function(t){return t.status==="running";});}
+function queued(){return S.tasks.filter(function(t){return t.status==="queued";});}
+function waiting(){return S.tasks.filter(function(t){return t.status==="permission";});}
+function isLive(){return !!(S.agent.connected&&S.agent.key);}
+function short(t,n){t=String(t||"");return t.length>n?t.slice(0,n-1)+"…":t;}
+function statusChip(t){
+  if(t.status==="error") return '<span class="chip chip-perm" style="color:#FF8A7A;border-color:rgba(232,64,47,.4);background:rgba(232,64,47,.1)"><span class="pip"></span>Failed</span>';
+  if(t.status==="running") return '<span class="chip chip-run"><span class="pip"></span>Running</span>';
+  if(t.status==="queued") return '<span class="chip chip-queue"><span class="pip"></span>Queued</span>';
+  if(t.status==="permission") return '<span class="chip chip-perm"><span class="pip"></span>Waiting on you</span>';
+  return '<span class="chip chip-done"><span class="pip"></span>Done</span>';
+}
+function pushLog(t,line){t.log=t.log||[];t.log.push({ts:Date.now(),line:line});}
 
-  function uid(p){return p+"-"+Math.random().toString(36).slice(2,9);}
-  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
-  function clock(ts){var d=new Date(ts);return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0")+":"+d.getSeconds().toString().padStart(2,"0");}
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify({tasks:S.tasks,agent:S.agent,chans:S.chans})); }catch(e){} }
-  function load(){ try{ var r=localStorage.getItem(KEY); if(!r)return; var d=JSON.parse(r); S.tasks=d.tasks||[]; S.agent=d.agent||S.agent; S.chans=d.chans||S.chans; }catch(e){} }
-  function toast(t){ var el=document.getElementById("toast"); document.getElementById("toast-text").textContent=t; el.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(function(){el.classList.remove("on");},2600); }
-  function taskOf(id){ return S.tasks.filter(function(t){return t.id===id;})[0]; }
-  function stageIndex(k){ for(var i=0;i<STAGES.length;i++) if(STAGES[i].k===k) return i; return 0; }
-  function running(){ return S.tasks.filter(function(t){return t.status==="running";}); }
-  function queued(){ return S.tasks.filter(function(t){return t.status==="queued";}); }
-  function waiting(){ return S.tasks.filter(function(t){return t.status==="permission";}); }
-  function statusChip(t){
-    if(t.status==="running") return '<span class="chip chip-run"><span class="pip"></span>Running</span>';
-    if(t.status==="queued") return '<span class="chip chip-queue"><span class="pip"></span>Queued</span>';
-    if(t.status==="permission") return '<span class="chip chip-perm"><span class="pip"></span>Waiting on you</span>';
-    return '<span class="chip chip-done"><span class="pip"></span>Done</span>';
-  }
-  function short(txt,n){ txt=String(txt||""); return txt.length>n?txt.slice(0,n-1)+"…":txt; }
-
-  /* ---------- engine ---------- */
-  var timers={};
-  function startTask(t){
-    if(!S.agent.connected){ toast("Connect an agent first, then it can take work."); return; }
-    t.status="queued"; t.stage="research"; t.log=[];
-    pushLog(t,"Queued. Waiting for a free slot.");
-    pump();
-  }
-  function pump(){
-    var max=2;
-    while(running().length<max && queued().length){
-      var next=queued()[0];
-      next.status="running";
-      next.startedAt=Date.now();
-      pushLog(next,"Started. Working through "+STAGES.length+" steps, I will stop before anything goes out.");
-      advance(next);
+/* ---------- providers ---------- */
+async function callModel(system,user,maxTokens){
+  var a=S.agent, p=a.provider, model=a.model||PROVIDERS[p].model, key=a.key;
+  if(!key) throw new Error("No key connected.");
+  var ctrl=new AbortController(); var to=setTimeout(function(){ctrl.abort();},60000);
+  try{
+    if(p==="gemini"){
+      var u="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
+      var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+        body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:user}]}],
+          generationConfig:{temperature:0.7,maxOutputTokens:maxTokens||1400}})});
+      var j=await r.json().catch(function(){return {};});
+      if(!r.ok) throw new Error(errMsg(j,r));
+      var cand=(j.candidates||[])[0];
+      if(!cand) throw new Error("The provider returned no answer.");
+      return ((cand.content&&cand.content.parts)||[]).map(function(x){return x.text||"";}).join("").trim();
     }
-    save(); render();
-  }
-  function advance(t){
-    if(t.status!=="running") return;
-    var i=stageIndex(t.stage);
-    pushLog(t,"["+STAGES[i].n+"] "+STAGES[i].d+".");
-    t.stageAt=Date.now();
-    var delay= i===0?2600: i===1?3000: i===2?3400: i===3?2600: 1200;
-    clearTimeout(timers[t.id]);
-    timers[t.id]=setTimeout(function(){
-      if(t.status!=="running") return;
-      if(STAGES[i].k==="permission"){
-        t.status="permission";
-        pushLog(t,"Stopped before sending anything. I need your approval to finish.");
-        save(); render(); toast("A task is waiting for your approval."); return;
-      }
-      if(i+1>=STAGES.length-1){
-        t.stage="permission";
-      } else {
-        t.stage=STAGES[i+1].k;
-      }
-      save(); render(); advance(t);
-    }, delay);
-    save(); render();
-  }
-  function pushLog(t,line){ t.log=t.log||[]; t.log.push({ts:Date.now(),line:line}); }
-  function approve(t){
-    t.status="running"; t.stage="done";
-    pushLog(t,"Approved by you at "+clock(Date.now())+". Finishing now.");
-    pushLog(t,"Done. Result recorded on the task, and the message is queued if a channel is connected.");
-    t.finishedAt=Date.now();
-    save(); render(); toast("Approved. The agent is finishing the task.");
-    clearTimeout(timers[t.id]);
-    timers[t.id]=setTimeout(function(){
-      t.status="done"; save(); render();
-    }, 1400);
-  }
-  function nextLine(t){
-    if(t.status==="queued") return "Next: research, then it comes back to you before anything goes out.";
-    if(t.status==="permission") return "Waiting for your approval to finish.";
-    if(t.status==="done") return "Finished at "+clock(t.finishedAt||Date.now())+".";
-    var i=stageIndex(t.stage);
-    return "Now: "+STAGES[i].n+". Then "+STAGES[Math.min(i+1,STAGES.length-1)].n.toLowerCase()+".";
-  }
+    if(p==="openai"){
+      var r2=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",signal:ctrl.signal,
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+        body:JSON.stringify({model:model,max_tokens:maxTokens||1400,messages:[{role:"system",content:system},{role:"user",content:user}]})});
+      var j2=await r2.json().catch(function(){return {};});
+      if(!r2.ok) throw new Error(errMsg(j2,r2));
+      return (((j2.choices||[])[0]||{}).message||{}).content||"";
+    }
+    var r3=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ctrl.signal,
+      headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:model,max_tokens:maxTokens||1400,system:system,messages:[{role:"user",content:user}]})});
+    var j3=await r3.json().catch(function(){return {};});
+    if(!r3.ok) throw new Error(errMsg(j3,r3));
+    return ((j3.content||[]).filter(function(c){return c.type==="text";}).map(function(c){return c.text;}).join("")).trim();
+  }catch(e){
+    if(e.name==="AbortError") throw new Error("The provider did not answer within 60 seconds.");
+    if(e&&e.message) throw e;
+    throw new Error("The browser could not reach the provider.");
+  }finally{clearTimeout(to);}
+}
+function errMsg(j,r){
+  if(j&&j.error&&j.error.message) return j.error.message;
+  if(j&&j.message) return j.message;
+  return "Request failed with status "+r.status+".";
+}
 
-  /* ---------- views ---------- */
-  var TITLES={
-    chat:["Chat","Give the agent work in plain words."],
-    impl:["Implementation","How the agent is turning your text into work."],
-    pipe:["Pipeline","Every task, and the stage it is actually at."],
-    msg:["Messaging","LinkedIn and WhatsApp, handled by the agent once connected."],
-    connect:["Connect agent","Bring your own agent. It shows up under the name you give it."]
+/* ---------- system + stages ---------- */
+function systemPrompt(){
+  var base="You are the agent inside Vortixly Desk, a white label workspace where a studio runs client work.\n"+
+    "Rules: never mention which model or company powers you. Never use a vendor name. Never invent numbers, prices, clients or results.\n"+
+    "Write in plain English, short sentences, no filler, no apologies. Address the user as \"you\".\n"+
+    "If the task asks for a website or a page, return complete standalone HTML inside one ```html fenced block.";
+  var skills=(S.skills||[]).filter(function(s){return s.on&&s.body&&s.body.trim();});
+  if(skills.length){
+    base+="\n\nThe user has enabled these skills. Follow them in everything you write:\n";
+    skills.forEach(function(s){base+="\n--- SKILL: "+s.name+" ---\n"+s.body.trim()+"\n";});
+  }
+  return base;
+}
+function stagePrompt(t,stage,prev){
+  var ctx="The user's task, in their words:\n\""+t.text+"\"\n";
+  if(prev&&prev.length){
+    ctx+="\nWhat you have already produced for this task:\n";
+    prev.forEach(function(p){ctx+="\n["+p.label+"]\n"+p.text+"\n";});
+  }
+  var asks={
+    research:"Step 1 of 5, research. List what you need to know before doing this: audience, current state, constraints. Four short bullets, no preamble.",
+    read:"Step 2 of 5, read about it. State the three facts you will act on and the one assumption you are making. Plain sentences, no preamble.",
+    work:"Step 3 of 5, do the work. Produce the deliverable itself, complete and ready to use. No commentary about what you are doing. If it is a website or page, output full standalone HTML in a ```html block.",
+    implement:"Step 4 of 5, implement. In at most five short bullets: what you produced, where it goes, and what you checked. No preamble.",
+    done:"Step 5 of 5. The user approved it. Write two short lines: what was finished, and the message that would go to the client. No preamble."
   };
-  function render(){
-    document.getElementById("nav-running").textContent=running().length;
-    document.getElementById("nav-perm").textContent=waiting().length;
-    document.getElementById("side-pip").className="pip"+(S.agent.connected?" on":"");
-    document.getElementById("side-agent").textContent=S.agent.connected?S.agent.name:"No agent connected";
-    document.getElementById("side-note").textContent=S.agent.connected?"Connected and taking work.":"Connect an agent to start giving it work.";
-    var t=TITLES[S.view];
-    document.getElementById("view-title").textContent=t[0];
-    document.getElementById("view-sub").textContent=t[1];
-    Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
-      b.setAttribute("aria-current", b.getAttribute("data-view")===S.view ? "true":"false");
-    });
-    document.getElementById("top-actions").innerHTML="";
-    if(S.view==="chat") renderChat();
-    else if(S.view==="impl") renderImpl();
-    else if(S.view==="pipe") renderPipe();
-    else if(S.view==="msg") renderMsg();
-    else renderConnect();
-  }
+  return ctx+"\n"+asks[stage];
+}
 
-  function renderChat(){
-    var v=document.getElementById("view");
-    var feed="";
-    if(!S.tasks.length){
-      feed='<div class="msg agent"><div class="who">AI</div><div class="bubble">Give me the first task. Write it the way you would say it to a person, and I will start with research and come back to you before anything goes out.</div></div>';
-    } else {
-      var shown=S.tasks.slice(-6);
-      shown.forEach(function(t){
-        feed+='<div class="msg user"><div class="who">You</div><div class="bubble">'+esc(t.text)+'</div></div>';
-        var reply = t.status==="done" ? "Done. That one is finished and recorded, and the full step log is in Implementation."
-          : t.status==="permission" ? "I am at the permission step on this one. Nothing goes out until you approve it."
-          : t.status==="queued" ? "Queued. I will start as soon as a slot is free."
-          : "On it. Currently at "+STAGES[stageIndex(t.stage)].n.toLowerCase()+", next step is "+STAGES[Math.min(stageIndex(t.stage)+1,STAGES.length-1)].n.toLowerCase()+".";
-        feed+='<div class="msg agent"><div class="who">AI</div><div class="bubble">'+esc(reply)+
-          (t.status==="permission"?'<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and let it finish</button></div>':'')+
-          '</div></div>';
-      });
+/* ---------- engine ---------- */
+var timers={};
+function pump(){
+  var max=2;
+  while(running().length<max&&queued().length){
+    var t=queued()[0];
+    t.status="running"; t.startedAt=Date.now(); save(); render();
+    if(isLive()) runTask(t); else demoRun(t);
+  }
+}
+async function runTask(t){
+  try{
+    if(!isLive()){ demoRun(t); return; }
+    pushLog(t,"Live run started on "+esc(S.agent.model||PROVIDERS[S.agent.provider].model)+".");
+    var order=["research","read","work","implement"];
+    for(var i=0;i<order.length;i++){
+      var st=order[i];
+      t.stage=st; save(); render();
+      pushLog(t,"["+STAGES[stageIndex(st)].n+"] calling the model.");
+      var prev=order.slice(0,i).map(function(k){return {label:STAGES[stageIndex(k)].n,text:t.steps[k]||""};});
+      var out=await callModel(systemPrompt(),stagePrompt(t,st,prev),st==="work"?3000:900);
+      t.steps[st]=out;
+      var html=extractHtml(out); if(html) t.html=html;
+      pushLog(t,"["+STAGES[stageIndex(st)].n+"] done, "+out.length+" characters back.");
+      save(); render();
     }
-    var q="";
-    var all=S.tasks.slice().reverse();
-    if(!all.length) q='<div class="empty">No tasks yet. Whatever you send above shows up here with its state.</div>';
-    all.forEach(function(t){
-      q+='<div class="qrow" data-open="'+t.id+'"><div><div class="txt">'+esc(short(t.text,88))+'</div><div class="next">'+esc(nextLine(t))+'</div></div>'+
-         '<div class="spacer"></div>'+statusChip(t)+'</div>';
-    });
-    v.innerHTML=
-      '<div class="chat" id="chat-feed">'+feed+'</div>'+
-      '<div class="composer"><textarea id="composer" placeholder="Tell the agent what to do. For example: rewrite the pricing page so it answers what it costs at our size, and send it to Priya for approval."></textarea>'+
-      '<div class="row"><span class="hintline" id="composer-hint">'+(S.agent.connected?"Sending as "+esc(S.agent.name):"Connect an agent to give it work")+'</span><div class="spacer"></div>'+
-      '<button class="btn btn-primary btn-sm" id="send">Send task</button></div></div>'+
-      '<div class="panel"><div class="panel-head"><span class="t">Work queue</span><div class="spacer"></div>'+
-      '<span class="chip chip-run"><span class="pip"></span>'+running().length+' running</span> <span class="chip chip-queue"><span class="pip"></span>'+queued().length+' queued</span></div>'+
-      q+'</div>';
-    var ta=document.getElementById("composer");
-    document.getElementById("send").addEventListener("click",submit);
-    ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); submit(); } });
-    Array.prototype.forEach.call(v.querySelectorAll("[data-open]"),function(el){
-      el.addEventListener("click",function(){ S.implTask=el.getAttribute("data-open"); S.view="impl"; render(); });
-    });
-    Array.prototype.forEach.call(v.querySelectorAll("[data-approve]"),function(b){
-      b.addEventListener("click",function(){ approve(taskOf(b.getAttribute("data-approve"))); });
-    });
-    var f=document.getElementById("chat-feed"); if(f) f.scrollIntoView({block:"end"});
-    function submit(){
-      var text=ta.value.trim();
-      if(!text){ ta.focus(); return; }
-      if(!S.agent.connected){ openConnect(); return; }
-      var t={id:uid("t"),text:text,createdAt:Date.now(),status:"queued",stage:"research",log:[],stageAt:Date.now()};
-      S.tasks.push(t); ta.value=""; save(); render(); startTask(t);
+    t.stage="permission"; t.status="permission";
+    pushLog(t,"Stopped at the permission step. Nothing has gone out.");
+    save(); render(); pump(); toast("A task is waiting for your approval.");
+  }catch(e){
+    t.status="error"; t.error=e.message||String(e);
+    pushLog(t,"Failed: "+t.error);
+    save(); render(); pump(); toast("The run failed. The error is on the task.");
+  }
+}
+async function approve(t){
+  if(t.status!=="permission") return;
+  if(!isLive()){
+    t.status="running"; t.stage="done";
+    pushLog(t,"Approved. Finishing.");
+    save(); render();
+    clearTimeout(timers[t.id]);
+    timers[t.id]=setTimeout(function(){
+      t.status="done"; t.finishedAt=Date.now();
+      t.steps.done="Finished. The result is recorded on this task and would go to the client on the connected channel.";
+      pushLog(t,"Done.");
+      save(); render(); pump();
+    },1200);
+    return;
+  }
+  t.status="running"; t.stage="done"; save(); render();
+  pushLog(t,"Approved by you at "+clock(Date.now())+". Running the last step.");
+  try{
+    var prev=["research","read","work","implement"].map(function(k){return {label:STAGES[stageIndex(k)].n,text:t.steps[k]||""};});
+    var out=await callModel(systemPrompt(),stagePrompt(t,"done",prev),500);
+    t.steps.done=out; t.finishedAt=Date.now(); t.status="done";
+    pushLog(t,"Done.");
+    save(); render(); pump(); toast("Approved and finished.");
+  }catch(e){
+    t.status="error"; t.error=e.message||String(e);
+    pushLog(t,"Failed: "+t.error); save(); render();
+  }
+}
+function extractHtml(s){
+  var m=/```html\s*([\s\S]*?)```/i.exec(s||"");
+  if(m) return m[1].trim();
+  m=/```\s*(<!DOCTYPE html[\s\S]*?)```/i.exec(s||"");
+  return m?m[1].trim():null;
+}
+function demoRun(t){
+  pushLog(t,"Demo mode. No key connected, so this is a scripted run, not a model call.");
+  var i=0;
+  function step(){
+    if(t.status==="error") return;
+    var st=STAGES[i];
+    if(st.k==="permission"){
+      t.stage="permission"; t.status="permission";
+      pushLog(t,"Stopped at the permission step. Nothing has gone out.");
+      save(); render(); pump(); toast("A task is waiting for your approval."); return;
     }
-  }
-
-  function renderImpl(){
-    var v=document.getElementById("view");
-    if(!S.tasks.length){
-      v.innerHTML='<div class="card"><div class="label">Nothing yet</div><div class="given">Send the agent a task in Chat. This view then shows exactly what you gave it, the plan it made from your words, and the log of what it did at each step.</div></div>';
-      return;
+    if(st.k==="done"){
+      t.stage="done"; t.status="done"; t.finishedAt=Date.now();
+      t.steps.done="Finished. The result is recorded on this task.";
+      pushLog(t,"Done."); save(); render(); pump(); return;
     }
-    if(!S.implTask||!taskOf(S.implTask)) S.implTask=S.tasks[S.tasks.length-1].id;
-    var t=taskOf(S.implTask);
-    var list=S.tasks.slice().reverse().map(function(x){
-      return '<button data-pick="'+x.id+'" aria-current="'+(x.id===t.id)+'"><div class="t1">'+esc(short(x.text,42))+'</div><div class="t2">'+esc(nextLine(x))+'</div></button>';
-    }).join("");
-    var plan=[
-      "Read your text as the brief, not as a suggestion. Nothing gets added that you did not ask for.",
-      "Check what already exists before writing anything new, so the work fits what is there.",
-      "Make the change, then look at the result before calling it finished.",
-      "Stop at the permission step and show you what it is about to do."
-    ].map(function(x,i){ return '<li><span class="k">'+(i+1)+'</span><span>'+esc(x)+'</span></li>'; }).join("");
-    var log=(t.log||[]).map(function(l){
-      var cls = l.line.indexOf("[Ask for permission]")>-1 ? "l-perm" : l.line.indexOf("Stopped")>-1 ? "l-perm" : l.line.indexOf("[")>-1 ? "l-run" : "l-done";
-      return '<div><span class="ts">'+clock(l.ts)+'</span>  <span class="'+cls+'">'+esc(l.line)+'</span></div>';
-    }).join("") || '<div class="ts">No steps yet.</div>';
-    v.innerHTML=
-      '<div class="cols"><div class="tasklist">'+list+'</div><div>'+
-        '<div class="card"><div class="label">What you gave it</div><div class="given">'+esc(t.text)+'</div>'+
-        '<div style="margin-top:12px;display:flex;gap:8px;align-items:center">'+statusChip(t)+'<span style="font-size:12px;color:var(--muted-2)">'+esc(nextLine(t))+'</span></div></div>'+
-        '<div class="card"><div class="label">How it is implementing it</div><ul class="plan">'+plan+'</ul></div>'+
-        '<div class="card"><div class="label">Step log</div><div class="log">'+log+'</div>'+
-        (t.status==="permission"?'<div style="margin-top:14px"><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and let it finish</button></div>':'')+
-        '</div>'+
-      '</div></div>';
-    Array.prototype.forEach.call(v.querySelectorAll("[data-pick]"),function(b){
-      b.addEventListener("click",function(){ S.implTask=b.getAttribute("data-pick"); render(); });
-    });
-    Array.prototype.forEach.call(v.querySelectorAll("[data-approve]"),function(b){
-      b.addEventListener("click",function(){ approve(taskOf(b.getAttribute("data-approve"))); });
-    });
+    t.stage=st.k;
+    pushLog(t,"["+st.n+"] "+st.d+".");
+    t.steps[st.k]=demoText(t,st.k);
+    save(); render();
+    i++;
+    timers[t.id]=setTimeout(step,i===1?2200:2600);
   }
-
-  function renderPipe(){
-    var v=document.getElementById("view");
-    var cols=STAGES.map(function(st,i){
-      var list=S.tasks.filter(function(t){
-        if(t.status==="queued") return st.k==="research" && i===0;
-        if(t.status==="done") return st.k==="done";
-        return t.stage===st.k && t.status!=="done";
-      });
-      var body=list.length?list.map(function(t){
-        return '<div class="pcard"><div class="pt">'+esc(short(t.text,90))+'</div><div class="pm">'+esc(statusChip(t).replace(/<[^>]+>/g,"").trim())+'</div></div>';
-      }).join(""):'<div class="stage-empty">Empty</div>';
-      var now=list.some(function(t){return t.status==="running";});
-      return '<div class="stage'+(now?" now":"")+'"><div class="stage-head"><span class="stage-name">'+st.n+'</span><span class="stage-num">'+list.length+'</span></div>'+body+'</div>';
-    }).join("");
-    v.innerHTML='<div class="pipe">'+cols+'</div>'+
-      '<div class="pipe-foot">A task stops at Ask for permission. It does not move to Done until you approve it.</div>'+
-      (waiting().length?'<div style="margin-top:16px">'+waiting().map(function(t){
-        return '<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><div style="min-width:0"><div style="font-size:14px;color:#E6E1D9">'+esc(short(t.text,110))+'</div><div style="font-size:12px;color:var(--muted-2);margin-top:3px">Waiting for your approval to finish.</div></div><div style="flex:1"></div><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve</button></div>';
-      }).join("")+'</div>':'');
-    Array.prototype.forEach.call(v.querySelectorAll("[data-approve]"),function(b){
-      b.addEventListener("click",function(){ approve(taskOf(b.getAttribute("data-approve"))); });
-    });
-  }
-
-  function renderMsg(){
-    var v=document.getElementById("view");
-    function chan(key,label,sub,blurb){
-      var c=S.chans[key];
-      var inner;
-      if(c.connected){
-        inner='<div class="kv"><span class="k">Account</span><span>'+esc(c.account)+'</span></div>'+
-              '<div class="kv"><span class="k">Status</span><span style="color:var(--green)">Connected. The agent sends from here.</span></div>'+
-              '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn btn-sm" data-disconnect="'+key+'">Disconnect</button></div>';
-      } else {
-        inner='<p>'+esc(blurb)+'</p><button class="btn btn-sm" data-connect="'+key+'">Connect '+esc(label)+'</button>';
-      }
-      return '<div class="chan"><div class="chan-head"><div class="chan-ic">'+esc(label.slice(0,2).toUpperCase())+'</div><div><div class="chan-name">'+esc(label)+'</div><div class="chan-sub">'+esc(sub)+'</div></div><div style="flex:1"></div>'+
-        (c.connected?'<span class="chip chip-done"><span class="pip"></span>Connected</span>':'<span class="chip chip-queue"><span class="pip"></span>Not connected</span>')+
-        '</div>'+inner+'</div>';
-    }
-    var out=S.tasks.filter(function(t){return t.status==="permission"||t.status==="done";}).slice(-5).map(function(t){
-      var low=(t.text||"").toLowerCase();
-      var named = low.indexOf("whatsapp")>-1 ? "whatsapp" : low.indexOf("linkedin")>-1 ? "linkedin" : null;
-      var pick = named && S.chans[named].connected ? named : (S.chans.linkedin.connected?"linkedin":S.chans.whatsapp.connected?"whatsapp":null);
-      var target = pick==="linkedin"?"LinkedIn":pick==="whatsapp"?"WhatsApp":"no channel connected";
-      var line=t.status==="permission"?"Approval request ready for "+target:"Result sent to "+target;
-      return '<div class="qrow"><div><div class="txt">'+esc(short(t.text,80))+'</div><div class="next">'+esc(line)+'</div></div><div class="spacer"></div>'+statusChip(t)+'</div>';
-    }).join("")||'<div class="empty">Nothing to send yet. Tasks waiting on approval or finished tasks show up here.</div>';
-    v.innerHTML='<div class="grid2">'+chan("linkedin","LinkedIn","Messages to prospects and clients","Connect the account the agent should write from. It drafts and sends in that account, and it asks you before anything goes out.")+
-      chan("whatsapp","WhatsApp","Client updates and follow ups","Connect the number the agent should use. It sends the update, not you.")+'</div>'+
-      '<div class="panel"><div class="panel-head"><span class="t">What the agent would send</span></div>'+out+'</div>';
-    Array.prototype.forEach.call(v.querySelectorAll("[data-connect]"),function(b){
-      b.addEventListener("click",function(){ openChannel(b.getAttribute("data-connect")); });
-    });
-    Array.prototype.forEach.call(v.querySelectorAll("[data-disconnect]"),function(b){
-      b.addEventListener("click",function(){ var k=b.getAttribute("data-disconnect"); S.chans[k]={connected:false,account:""}; save(); render(); toast("Disconnected."); });
-    });
-  }
-
-  function renderConnect(){
-    var v=document.getElementById("view");
-    var a=S.agent;
-    if(a.connected){
-      v.innerHTML='<div class="card"><div class="label">Connected agent</div>'+
-        '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><span class="pip on"></span><div><div style="font-size:16px;font-weight:600">'+esc(a.name)+'</div><div style="font-size:12.4px;color:var(--muted-2)">Taking work from Chat right now.</div></div><div style="flex:1"></div><span class="chip chip-done"><span class="pip"></span>Connected</span></div>'+
-        '<div class="kv"><span class="k">Endpoint</span><span style="font-family:var(--mono);font-size:12.4px">'+esc(a.endpoint)+'</span></div>'+
-        '<div class="kv"><span class="k">Key</span><span style="font-family:var(--mono);font-size:12.4px">'+esc(a.key)+'</span></div>'+
-        '<div class="kv"><span class="k">Model name</span><span>Not shown. This interface never prints the vendor.</span></div>'+
-        '<div style="margin-top:16px;display:flex;gap:8px"><button class="btn btn-sm" id="disconnect-agent">Disconnect</button></div></div>'+
-        '<div class="card"><div class="label">What this means</div><div class="given">Every task you send goes to this agent. Its name in the sidebar is the only name that appears anywhere in this interface, so the product looks like yours, not like the model behind it.</div></div>';
-      document.getElementById("disconnect-agent").addEventListener("click",function(){ S.agent={connected:false,name:"",endpoint:"",key:""}; save(); render(); toast("Agent disconnected."); });
-      return;
-    }
-    v.innerHTML='<div class="card"><div class="label">Connect an agent</div>'+
-      '<div class="given" style="margin-bottom:16px">Any agent that takes HTTP requests can connect here. Give it a name, point it at its endpoint, paste its key. The name you choose is the only name that will ever appear in this interface.</div>'+
-      '<div class="field"><div class="lab">Agent name</div><input id="c-name" placeholder="What should we call it? Anything you like."></div>'+
-      '<div class="field"><div class="lab">Endpoint</div><input id="c-endpoint" placeholder="https://your-agent.example.com/v1/messages"></div>'+
-      '<div class="field"><div class="lab">API key</div><input id="c-key" type="password" placeholder="Paste the key from the agent"><div class="note">Stored in this browser only. Nothing is sent anywhere from this page.</div></div>'+
-      '<button class="btn btn-primary" id="c-connect">Connect agent</button></div>'+
-      '<div class="card"><div class="label">How it works</div><ul class="plan">'+
-      '<li><span class="k">1</span><span>You give it a name. That name is what the sidebar, the chat and the pipeline show.</span></li>'+
-      '<li><span class="k">2</span><span>Point it at its endpoint and paste its key. No other setup.</span></li>'+
-      '<li><span class="k">3</span><span>Send it work from Chat. It reports each stage back into Pipeline.</span></li>'+
-      '</ul></div>';
-    document.getElementById("c-connect").addEventListener("click",function(){
-      var name=document.getElementById("c-name").value.trim();
-      var ep=document.getElementById("c-endpoint").value.trim();
-      var key=document.getElementById("c-key").value.trim();
-      if(!name){ document.getElementById("c-name").focus(); toast("Give the agent a name first."); return; }
-      if(!ep){ document.getElementById("c-endpoint").focus(); toast("Add the endpoint it should talk to."); return; }
-      S.agent={connected:true,name:name,endpoint:ep,key:key?("sk-…"+key.slice(-4)):"no key set"};
-      save(); render(); toast(name+" connected.");
-    });
-  }
-
-  function openConnect(){ S.view="connect"; render(); }
-  function openChannel(key){
-    var label=key==="linkedin"?"LinkedIn":"WhatsApp";
-    var m=document.getElementById("modal");
-    m.innerHTML='<div class="mh"><div class="mt">Connect '+label+'</div><div class="ms">The agent will write and send from this account. It still asks you before anything goes out.</div></div>'+
-      '<div class="mb"><div class="field"><div class="lab">Account or number</div><input id="m-acct" placeholder="'+(key==="linkedin"?"The LinkedIn profile or page name":"The number with country code")+'"></div></div>'+
-      '<div class="mf"><button class="btn btn-ghost" id="m-cancel">Cancel</button><button class="btn btn-primary" id="m-ok">Connect</button></div>';
-    document.getElementById("modal-wrap").classList.add("on");
-    setTimeout(function(){ var el=document.getElementById("m-acct"); if(el) el.focus(); },30);
-    document.getElementById("m-cancel").addEventListener("click",closeModal);
-    document.getElementById("m-ok").addEventListener("click",function(){
-      var acct=document.getElementById("m-acct").value.trim();
-      if(!acct){ document.getElementById("m-acct").focus(); return; }
-      S.chans[key]={connected:true,account:acct};
-      save(); closeModal(); render(); toast(label+" connected for the agent.");
-    });
-  }
-  function closeModal(){ document.getElementById("modal-wrap").classList.remove("on"); }
-
+  timers[t.id]=setTimeout(step,600);
+}
+function demoText(t,k){
+  var line=short(t.text,90);
+  if(k==="research") return "Audience: the people this task is aimed at, not a general reader.\nCurrent state: nothing about this exists yet in the workspace.\nConstraint: keep it short enough to read on a phone.\nOpen question: who signs off before it goes out.";
+  if(k==="read") return "Three facts I will act on: the brief is one line and should stay that way. The deliverable is the page or message itself, not a plan. Approval comes before anything is sent.\nAssumption: you want this usable today, not a draft to discuss.";
+  if(k==="work") return "Draft for: "+line+"\n\nThis is demo output. With a key connected, this step calls the model and the real deliverable appears here, including a rendered page when you ask for one.";
+  if(k==="implement") return "Produced the deliverable above.\nPlaced it in the task, ready for approval.\nChecked that it answers the brief in one pass.\nNothing has been sent anywhere.\nWaiting on your yes.";
+  return "";
+}
+/* ---------- render ---------- */
+var TITLES={
+  chat:["Chat","Give the agent work in plain words."],
+  impl:["Implementation","What the agent actually produced, step by step."],
+  pipe:["Pipeline","Every task, and the stage it is actually at."],
+  skills:["Skills","Written rules the agent reads before every task."],
+  msg:["Messaging","LinkedIn and WhatsApp, once they are wired."],
+  rep:["Reports","What actually ran, for the period you pick."],
+  connect:["Connect agent","Your key, your model, your name on it."]
+};
+function nextLine(t){
+  if(t.status==="error") return "Failed. Open the task to read the error.";
+  if(t.status==="queued") return "Next: research, then it stops for your approval.";
+  if(t.status==="permission") return "Waiting for your approval to finish.";
+  if(t.status==="done") return "Finished at "+clock(t.finishedAt||Date.now())+".";
+  var i=stageIndex(t.stage);
+  return "Now: "+STAGES[i].n+". Then "+STAGES[Math.min(i+1,STAGES.length-1)].n.toLowerCase()+".";
+}
+function render(){
+  document.getElementById("nav-running").textContent=running().length;
+  document.getElementById("nav-perm").textContent=waiting().length;
+  document.getElementById("nav-skills").textContent=(S.skills||[]).filter(function(s){return s.on;}).length;
+  document.getElementById("side-pip").className="pip"+(isLive()?" on":"");
+  document.getElementById("side-agent").textContent=isLive()?S.agent.name:"No key connected";
+  document.getElementById("side-note").textContent=isLive()?("Live on "+(S.agent.model||PROVIDERS[S.agent.provider].model)):"Connect a key to run the agent live.";
+  document.getElementById("mode-chip").innerHTML=isLive()
+    ? '<span class="chip chip-live"><span class="pip" style="background:#fff"></span>Live</span>'
+    : '<span class="chip chip-demo"><span class="pip"></span>Demo mode, no key connected</span>';
+  var t=TITLES[S.view];
+  document.getElementById("view-title").textContent=t[0];
+  document.getElementById("view-sub").textContent=t[1];
   Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
-    b.addEventListener("click",function(){ S.view=b.getAttribute("data-view"); render(); });
+    b.setAttribute("aria-current",b.getAttribute("data-view")===S.view?"true":"false");
   });
-  document.getElementById("reset-demo").addEventListener("click",function(){
-    var m=document.getElementById("modal");
-    m.innerHTML='<div class="mh"><div class="mt">Clear this demo</div><div class="ms">Removes every task, the connected agent and the messaging connections from this browser. Nothing else is touched.</div></div>'+
-      '<div class="mf"><button class="btn btn-ghost" id="r-cancel">Cancel</button><button class="btn btn-primary" id="r-ok">Clear it</button></div>';
-    document.getElementById("modal-wrap").classList.add("on");
-    document.getElementById("r-cancel").addEventListener("click",closeModal);
-    document.getElementById("r-ok").addEventListener("click",function(){
-      S.tasks=[];S.agent={connected:false,name:"",endpoint:"",key:""};S.chans={linkedin:{connected:false,account:""},whatsapp:{connected:false,account:""}};
-      S.view="chat"; S.implTask=null; save(); closeModal(); render(); toast("Demo cleared. Start with Connect agent.");
+  document.getElementById("top-actions").innerHTML="";
+  if(S.view==="chat") renderChat();
+  else if(S.view==="impl") renderImpl();
+  else if(S.view==="pipe") renderPipe();
+  else if(S.view==="skills") renderSkills();
+  else if(S.view==="msg") renderMsg();
+  else if(S.view==="rep") renderRep();
+  else renderConnect();
+}
+
+function renderChat(){
+  var v=document.getElementById("view"),feed="";
+  if(!S.tasks.length){
+    feed='<div class="msg agent"><div class="who">AI</div><div class="bubble">Give me the first task. Write it the way you would say it to a person, and I will work through it and stop for your approval before anything goes out.</div></div>';
+  }else{
+    S.tasks.slice(-6).forEach(function(t){
+      feed+='<div class="msg user"><div class="who">You</div><div class="bubble">'+esc(t.text)+'</div></div>';
+      var reply;
+      if(t.status==="error") reply="That run failed: "+t.error;
+      else if(t.status==="done") reply=(t.steps.done||"Finished and recorded.")+" The full run is in Implementation.";
+      else if(t.status==="permission") reply=(t.steps.implement||"I have the work ready.")+"\n\nNothing goes out until you approve it.";
+      else if(t.status==="queued") reply="Queued. I will start as soon as the one ahead of it finishes.";
+      else reply="Working. Currently at "+STAGES[stageIndex(t.stage)].n.toLowerCase()+".";
+      feed+='<div class="msg agent"><div class="who">AI</div><div class="bubble">'+esc(short(reply,700))+
+        (t.status==="permission"?'<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and let it finish</button></div>':'')+
+        (t.html&&t.status!=="queued"?'<div style="margin-top:10px"><button class="btn btn-sm" data-preview="'+t.id+'">Preview the page</button></div>':'')+
+        '</div></div>';
+    });
+  }
+  var q="";
+  var all=S.tasks.slice().reverse();
+  if(!all.length) q='<div class="empty">No tasks yet. Whatever you send above shows up here with its state.</div>';
+  all.forEach(function(t){
+    q+='<div class="qrow" data-open="'+t.id+'"><div><div class="txt">'+esc(short(t.text,88))+'</div><div class="next">'+esc(nextLine(t))+'</div></div><div class="spacer"></div>'+statusChip(t)+'</div>';
+  });
+  v.innerHTML=
+    '<div class="chat" id="chat-feed">'+feed+'</div>'+
+    '<div class="composer"><textarea id="composer" placeholder="Tell the agent what to do. For example: build a one page site for a logistics client, dark theme, with pricing and a contact form."></textarea>'+
+    '<div class="row"><span class="hintline">'+(isLive()?"Sending as "+esc(S.agent.name):"Demo mode. Connect a key in Connect agent to run this live.")+'</span><div class="spacer"></div>'+
+    '<button class="btn btn-primary btn-sm" id="send">Send task</button></div></div>'+
+    '<div class="panel"><div class="panel-head"><span class="t">Work queue</span><div class="spacer"></div>'+
+    '<span class="chip chip-run"><span class="pip"></span>'+running().length+' running</span> <span class="chip chip-queue"><span class="pip"></span>'+queued().length+' queued</span></div>'+q+'</div>';
+  var ta=document.getElementById("composer");
+  document.getElementById("send").addEventListener("click",submit);
+  ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submit();}});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-open]"),function(el){
+    el.addEventListener("click",function(){S.implTask=el.getAttribute("data-open");S.view="impl";render();});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-approve]"),function(b){
+    b.addEventListener("click",function(){approve(taskOf(b.getAttribute("data-approve")));});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-preview]"),function(b){
+    b.addEventListener("click",function(){openPreview(taskOf(b.getAttribute("data-preview")));});
+  });
+  function submit(){
+    var text=ta.value.trim();
+    if(!text){ta.focus();return;}
+    var t={id:uid("t"),text:text,createdAt:Date.now(),status:"queued",stage:"research",log:[],steps:{},html:null,error:null};
+    S.tasks.push(t); ta.value=""; pushLog(t,"Queued.");
+    save(); render(); pump();
+  }
+}
+
+function renderImpl(){
+  var v=document.getElementById("view");
+  if(!S.tasks.length){
+    v.innerHTML='<div class="card"><div class="label">Nothing yet</div><div class="given">Send the agent a task in Chat. This view then shows what you gave it, what it produced at each step, and the exact output.</div></div>';
+    return;
+  }
+  if(!S.implTask||!taskOf(S.implTask)) S.implTask=S.tasks[S.tasks.length-1].id;
+  var t=taskOf(S.implTask);
+  var list=S.tasks.slice().reverse().map(function(x){
+    return '<button data-pick="'+x.id+'" aria-current="'+(x.id===t.id)+'"><div class="t1">'+esc(short(x.text,42))+'</div><div class="t2">'+esc(nextLine(x))+'</div></button>';
+  }).join("");
+  var steps=["research","read","work","implement","done"].filter(function(k){return t.steps&&t.steps[k];}).map(function(k){
+    return '<div class="card"><div class="label">'+STAGES[stageIndex(k)].n+'</div><div class="out">'+esc(t.steps[k])+'</div></div>';
+  }).join("")||'<div class="card"><div class="label">No output yet</div><div class="given">The agent has not produced anything for this task yet.</div></div>';
+  var log=(t.log||[]).map(function(l){
+    var cls=l.line.indexOf("[Ask for permission]")>-1?"l-perm":l.line.indexOf("Stopped")>-1?"l-perm":l.line.indexOf("Failed")>-1?"l-err":l.line.indexOf("[")>-1?"l-run":"l-done";
+    return '<div><span class="ts">'+clock(l.ts)+'</span>  <span class="'+cls+'">'+esc(l.line)+'</span></div>';
+  }).join("")||'<div class="ts">No steps yet.</div>';
+  v.innerHTML=
+    '<div class="cols"><div class="tasklist">'+list+'</div><div>'+
+      '<div class="card"><div class="label">What you gave it</div><div class="given">'+esc(t.text)+'</div>'+
+      '<div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+statusChip(t)+'<span style="font-size:12px;color:var(--muted-2)">'+esc(nextLine(t))+'</span>'+
+      (t.html?'<button class="btn btn-sm" data-preview="'+t.id+'">Preview the page</button>':'')+
+      (t.status==="permission"?'<button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and let it finish</button>':'')+
+      '</div>'+(t.error?'<div style="margin-top:10px;font-size:12.6px;color:#FF8A7A">'+esc(t.error)+'</div>':'')+'</div>'+
+      steps+
+      '<div class="card"><div class="label">Step log</div><div class="log">'+log+'</div></div>'+
+    '</div></div>';
+  Array.prototype.forEach.call(v.querySelectorAll("[data-pick]"),function(b){
+    b.addEventListener("click",function(){S.implTask=b.getAttribute("data-pick");render();});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-approve]"),function(b){
+    b.addEventListener("click",function(){approve(taskOf(b.getAttribute("data-approve")));});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-preview]"),function(b){
+    b.addEventListener("click",function(){openPreview(taskOf(b.getAttribute("data-preview")));});
+  });
+}
+
+function renderPipe(){
+  var v=document.getElementById("view");
+  var cols=STAGES.map(function(st,i){
+    var list=S.tasks.filter(function(t){
+      if(t.status==="queued") return i===0;
+      if(t.status==="done") return st.k==="done";
+      if(t.status==="error") return false;
+      return t.stage===st.k;
+    });
+    var body=list.length?list.map(function(t){
+      return '<div class="pcard"><div class="pt">'+esc(short(t.text,90))+'</div><div class="pm">'+esc(statusChip(t).replace(/<[^>]+>/g,"").trim())+'</div></div>';
+    }).join(""):'<div class="stage-empty">Empty</div>';
+    var now=list.some(function(t){return t.status==="running";});
+    return '<div class="stage'+(now?" now":"")+'"><div class="stage-head"><span class="stage-name">'+st.n+'</span><span class="stage-num">'+list.length+'</span></div>'+body+'</div>';
+  }).join("");
+  var errs=S.tasks.filter(function(t){return t.status==="error";});
+  v.innerHTML='<div class="pipe">'+cols+'</div>'+
+    '<div class="pipe-foot">A task stops at Ask for permission. It does not move to Done until you approve it.</div>'+
+    (waiting().length?'<div style="margin-top:16px">'+waiting().map(function(t){
+      return '<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><div style="min-width:0"><div style="font-size:14px;color:#E6E1D9">'+esc(short(t.text,110))+'</div><div style="font-size:12px;color:var(--muted-2);margin-top:3px">Waiting for your approval to finish.</div></div><div style="flex:1"></div><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve</button></div>';
+    }).join("")+'</div>':'')+
+    (errs.length?'<div class="panel" style="margin-top:16px"><div class="panel-head"><span class="t">Failed runs</span></div>'+errs.map(function(t){
+      return '<div class="qrow" data-open="'+t.id+'"><div><div class="txt">'+esc(short(t.text,80))+'</div><div class="next" style="color:#FF8A7A">'+esc(short(t.error||"Failed",90))+'</div></div></div>';
+    }).join("")+'</div>':'');
+  Array.prototype.forEach.call(v.querySelectorAll("[data-approve]"),function(b){
+    b.addEventListener("click",function(){approve(taskOf(b.getAttribute("data-approve")));});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-open]"),function(el){
+    el.addEventListener("click",function(){S.implTask=el.getAttribute("data-open");S.view="impl";render();});
+  });
+}
+/* ---------- skills ---------- */
+function renderSkills(){
+  var v=document.getElementById("view");
+  var list=(S.skills||[]).map(function(s){
+    return '<div class="skill"><div class="skill-head">'+
+      '<div style="min-width:0;flex:1"><div class="skill-name">'+esc(s.name)+'</div>'+
+      '<div class="skill-sub">'+(s.on?"On. Read before every task.":"Off. Ignored.")+'</div></div>'+
+      '<div class="switch'+(s.on?" on":"")+'" data-toggle="'+s.id+'" role="switch" aria-checked="'+(s.on?"true":"false")+'"><i></i></div>'+
+      '<button class="btn btn-sm" data-edit="'+s.id+'">Edit</button>'+
+      '<button class="btn btn-sm btn-ghost" data-del="'+s.id+'">Delete</button></div>'+
+      '<div class="skill-body">'+esc(s.body)+'</div></div>';
+  }).join("")||'<div class="empty">No skills yet. Add one and the agent reads it before every task.</div>';
+  v.innerHTML='<div class="card"><div class="label">How skills work</div><div class="given">Every enabled skill is pasted into the agent\'s instructions before it starts a task. Write them as rules, not as description. The agent follows them in chat, in the work it produces, and in anything it drafts for a client.</div></div>'+
+    list+
+    '<button class="btn btn-primary" id="skill-add" style="margin-top:6px">Add a skill</button>';
+  document.getElementById("skill-add").addEventListener("click",function(){openSkill(null);});
+  Array.prototype.forEach.call(v.querySelectorAll("[data-toggle]"),function(el){
+    el.addEventListener("click",function(){
+      var id=el.getAttribute("data-toggle");
+      S.skills.forEach(function(s){if(s.id===id)s.on=!s.on;});
+      save(); render();
     });
   });
-  document.getElementById("modal-wrap").addEventListener("click",function(e){ if(e.target.id==="modal-wrap") closeModal(); });
-  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeModal(); });
-
-  load();
-  /* resume anything that was mid flight when the page closed */
-  S.tasks.forEach(function(t){
-    if(t.status==="running"){ pushLog(t,"Resumed after the page was reloaded."); advance(t); }
+  Array.prototype.forEach.call(v.querySelectorAll("[data-edit]"),function(b){
+    b.addEventListener("click",function(){openSkill(b.getAttribute("data-edit"));});
   });
-  render();
-  pump();
+  Array.prototype.forEach.call(v.querySelectorAll("[data-del]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-del");
+      S.skills=S.skills.filter(function(s){return s.id!==id;});
+      save(); render(); toast("Skill deleted.");
+    });
+  });
+}
+function openSkill(id){
+  var s=id?S.skills.filter(function(x){return x.id===id;})[0]:{id:uid("sk"),name:"",on:true,body:""};
+  var m=document.getElementById("modal");
+  m.className="modal wide";
+  m.innerHTML='<div class="mh"><div class="mt">'+(id?"Edit skill":"New skill")+'</div><div class="ms">Markdown. This text is appended to the agent\'s instructions on every task.</div></div>'+
+    '<div class="mb"><div class="field"><div class="lab">Name</div><input id="s-name" value="'+esc(s.name)+'" placeholder="Client updates"></div>'+
+    '<div class="field"><div class="lab">Skill body</div><textarea id="s-body" style="min-height:220px;font-family:var(--mono);font-size:12.6px" placeholder="# Rule\n\n- Write in short sentences.\n- Never invent a number.">'+esc(s.body)+'</textarea></div></div>'+
+    '<div class="mf"><div class="spacer"></div><button class="btn btn-ghost" id="s-cancel">Cancel</button><button class="btn btn-primary" id="s-save">Save skill</button></div>';
+  showModal();
+  document.getElementById("s-cancel").addEventListener("click",closeModal);
+  document.getElementById("s-save").addEventListener("click",function(){
+    var name=document.getElementById("s-name").value.trim();
+    var body=document.getElementById("s-body").value;
+    if(!name){document.getElementById("s-name").focus();toast("Give the skill a name.");return;}
+    if(id){ S.skills.forEach(function(x){if(x.id===id){x.name=name;x.body=body;}}); }
+    else { S.skills.push({id:s.id,name:name,on:true,body:body}); }
+    save(); closeModal(); render(); toast("Skill saved.");
+  });
+}
+
+/* ---------- messaging ---------- */
+function renderMsg(){
+  var v=document.getElementById("view");
+  function chan(key,label,sub,blurb){
+    var c=S.chans[key],inner;
+    if(c.connected){
+      inner='<div class="kv"><span class="k">Account</span><span>'+esc(c.account)+'</span></div>'+
+        '<div class="kv"><span class="k">Status</span><span style="color:var(--amber)">Saved in this browser. Not wired to a real account yet.</span></div>'+
+        '<div style="margin-top:14px"><button class="btn btn-sm" data-disconnect="'+key+'">Remove</button></div>';
+    }else{
+      inner='<p>'+esc(blurb)+'</p><button class="btn btn-sm" data-connect="'+key+'">Connect '+esc(label)+'</button>';
+    }
+    return '<div class="chan"><div class="chan-head"><div class="chan-ic">'+esc(label.slice(0,2).toUpperCase())+'</div><div><div class="chan-name">'+esc(label)+'</div><div class="chan-sub">'+esc(sub)+'</div></div><div style="flex:1"></div>'+
+      (c.connected?'<span class="chip chip-perm"><span class="pip"></span>Saved</span>':'<span class="chip"><span class="pip"></span>Not connected</span>')+'</div>'+inner+'</div>';
+  }
+  var out=S.tasks.filter(function(t){return t.status==="permission"||t.status==="done";}).slice(-5).map(function(t){
+    var low=(t.text||"").toLowerCase();
+    var named=low.indexOf("whatsapp")>-1?"whatsapp":low.indexOf("linkedin")>-1?"linkedin":null;
+    var pick=named&&S.chans[named].connected?named:(S.chans.linkedin.connected?"linkedin":S.chans.whatsapp.connected?"whatsapp":null);
+    var target=pick==="linkedin"?"LinkedIn":pick==="whatsapp"?"WhatsApp":"no channel connected";
+    var line=t.status==="permission"?"Approval request ready for "+target:"Result would go to "+target;
+    return '<div class="qrow"><div><div class="txt">'+esc(short(t.text,80))+'</div><div class="next">'+esc(line)+'</div></div><div class="spacer"></div>'+statusChip(t)+'</div>';
+  }).join("")||'<div class="empty">Nothing to send yet. Tasks waiting on approval or finished tasks show up here.</div>';
+  v.innerHTML='<div class="card" style="border-color:rgba(224,163,60,.28)"><div class="label" style="color:var(--amber)">Not live yet</div><div class="given">These are connection screens. Nothing is sent to LinkedIn or WhatsApp from this build, and no message leaves this browser. The queue below shows what the agent would send once the accounts are wired.</div></div>'+
+    '<div class="grid2">'+chan("linkedin","LinkedIn","Messages to prospects and clients","Connect the account the agent should write from.")+
+    chan("whatsapp","WhatsApp","Client updates and follow ups","Connect the number the agent should use.")+'</div>'+
+    '<div class="panel"><div class="panel-head"><span class="t">What the agent would send</span></div>'+out+'</div>';
+  Array.prototype.forEach.call(v.querySelectorAll("[data-connect]"),function(b){
+    b.addEventListener("click",function(){openChannel(b.getAttribute("data-connect"));});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-disconnect]"),function(b){
+    b.addEventListener("click",function(){var k=b.getAttribute("data-disconnect");S.chans[k]={connected:false,account:""};save();render();toast("Removed.");});
+  });
+}
+function openChannel(key){
+  var label=key==="linkedin"?"LinkedIn":"WhatsApp";
+  var m=document.getElementById("modal"); m.className="modal";
+  m.innerHTML='<div class="mh"><div class="mt">Connect '+label+'</div><div class="ms">Saved in this browser only. This build does not send anything.</div></div>'+
+    '<div class="mb"><div class="field"><div class="lab">Account or number</div><input id="m-acct" placeholder="'+(key==="linkedin"?"The LinkedIn profile or page name":"The number with country code")+'"></div></div>'+
+    '<div class="mf"><div class="spacer"></div><button class="btn btn-ghost" id="m-cancel">Cancel</button><button class="btn btn-primary" id="m-ok">Connect</button></div>';
+  showModal();
+  document.getElementById("m-cancel").addEventListener("click",closeModal);
+  document.getElementById("m-ok").addEventListener("click",function(){
+    var acct=document.getElementById("m-acct").value.trim();
+    if(!acct){document.getElementById("m-acct").focus();return;}
+    S.chans[key]={connected:true,account:acct};
+    save(); closeModal(); render(); toast(label+" saved.");
+  });
+}
+/* ---------- connect ---------- */
+function renderConnect(){
+  var v=document.getElementById("view"),a=S.agent;
+  if(isLive()){
+    v.innerHTML='<div class="card"><div class="label">Connected</div>'+
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><span class="pip on"></span><div><div style="font-size:16px;font-weight:600">'+esc(a.name)+'</div><div style="font-size:12.4px;color:var(--muted-2)">Taking work from Chat now.</div></div><div style="flex:1"></div><span class="chip chip-live"><span class="pip" style="background:#fff"></span>Live</span></div>'+
+      '<div class="kv"><span class="k">Model</span><span style="font-family:var(--mono);font-size:12.4px">'+esc(a.model||PROVIDERS[a.provider].model)+'</span></div>'+
+      '<div class="kv"><span class="k">Key</span><span style="font-family:var(--mono);font-size:12.4px">'+esc(maskKey(a.key))+'</span></div>'+
+      '<div class="kv"><span class="k">Verified</span><span>'+(a.verifiedAt?day(a.verifiedAt)+" at "+clock(a.verifiedAt):"not checked")+'</span></div>'+
+      '<div class="kv"><span class="k">Where it is</span><span>Stored in this browser only. Sent to the provider\'s own endpoint when the agent runs, nowhere else.</span></div>'+
+      '<div style="margin-top:16px;display:flex;gap:8px"><button class="btn btn-sm" id="test-agent">Test the connection</button><button class="btn btn-sm btn-ghost" id="disconnect-agent">Disconnect</button></div>'+
+      '<div id="conn-msg" style="margin-top:10px;font-size:12.6px;color:var(--muted-2)"></div></div>'+
+      '<div class="card"><div class="label">What this means</div><div class="given">Every task you send goes to this model with your key, and the output you read is what came back. Your name is the only name on the interface. Nothing here prints the company behind the model.</div></div>';
+    document.getElementById("test-agent").addEventListener("click",async function(){
+      var el=document.getElementById("conn-msg"); el.textContent="Testing..."; el.style.color="var(--muted-2)";
+      try{ var out=await callModel("You are a connection check.","Reply with the single word: ready",20);
+        el.textContent="Working. The model answered: "+short(out.replace(/\s+/g," "),60);
+        el.style.color="var(--green)";
+        S.agent.verifiedAt=Date.now(); save();
+      }catch(e){ el.textContent="Failed: "+e.message; el.style.color="#FF8A7A"; }
+    });
+    document.getElementById("disconnect-agent").addEventListener("click",function(){
+      S.agent={provider:S.agent.provider,model:S.agent.model,key:"",connected:false,name:"Desk agent",verifiedAt:null};
+      save(); render(); toast("Disconnected. Back to demo mode.");
+    });
+    return;
+  }
+  var opts=Object.keys(PROVIDERS).map(function(k){
+    return '<option value="'+k+'"'+(a.provider===k?" selected":"")+'>'+PROVIDERS[k].label+'</option>';
+  }).join("");
+  v.innerHTML='<div class="card"><div class="label">Connect your agent</div>'+
+    '<div class="given" style="margin-bottom:16px">Paste a key from the model you already pay for. The dashboard calls that model directly from this browser. Nothing passes through a server of ours, because there is no server.</div>'+
+    '<div class="field"><div class="lab">Name on the interface</div><input id="c-name" value="'+esc(a.name||"")+'" placeholder="What should we call it?"></div>'+
+    '<div class="grid2" style="gap:13px"><div class="field"><div class="lab">Provider</div><select id="c-provider">'+opts+'</select></div>'+
+    '<div class="field"><div class="lab">Model</div><input id="c-model" value="'+esc(a.model||PROVIDERS[a.provider].model)+'" placeholder="Model name"></div></div>'+
+    '<div class="field"><div class="lab">API key</div><input id="c-key" type="password" placeholder="'+PROVIDERS[a.provider].keyHint+'" autocomplete="off">'+
+    '<div class="note">The key stays in this browser. It is sent only to the provider\'s own endpoint when the agent runs.</div></div>'+
+    '<div style="display:flex;align-items:center;gap:12px;margin-top:4px"><button class="btn btn-primary" id="c-connect">Connect and verify</button><span id="conn-msg" style="font-size:12.6px;color:var(--muted-2)"></span></div></div>'+
+    '<div class="card"><div class="label">How it works</div><ul class="plan">'+
+    '<li><span class="k">1</span><span>Pick the provider, paste the key, keep or change the model name.</span></li>'+
+    '<li><span class="k">2</span><span>Connect sends one small request. If the key is wrong you see the provider\'s own error here.</span></li>'+
+    '<li><span class="k">3</span><span>Once connected the app is Live: every task runs real model calls, stage by stage.</span></li>'+
+    '<li><span class="k">4</span><span>No key? The app stays in Demo mode and says so, on screen, the whole time.</span></li>'+
+    '</ul></div>';
+  document.getElementById("c-provider").addEventListener("change",function(e){
+    var p=e.target.value; document.getElementById("c-model").value=PROVIDERS[p].model;
+    document.getElementById("c-key").placeholder=PROVIDERS[p].keyHint;
+  });
+  document.getElementById("c-connect").addEventListener("click",async function(){
+    var name=document.getElementById("c-name").value.trim()||"Desk agent";
+    var provider=document.getElementById("c-provider").value;
+    var model=document.getElementById("c-model").value.trim()||PROVIDERS[provider].model;
+    var key=document.getElementById("c-key").value.trim();
+    var msg=document.getElementById("conn-msg");
+    if(!key){ msg.textContent="Paste a key first."; msg.style.color="#FF8A7A"; return; }
+    var btn=document.getElementById("c-connect"); btn.disabled=true; btn.textContent="Checking the key...";
+    msg.textContent="Sending one small request to the provider."; msg.style.color="var(--muted-2)";
+    var prev={provider:S.agent.provider,model:S.agent.model,key:S.agent.key,connected:S.agent.connected,name:S.agent.name,verifiedAt:S.agent.verifiedAt};
+    S.agent={provider:provider,model:model,key:key,connected:false,name:name,verifiedAt:null};
+    try{
+      var out=await callModel("You are a connection check.","Reply with the single word: ready",20);
+      S.agent.connected=true; S.agent.verifiedAt=Date.now(); save(); render();
+      toast("Connected. The agent is live.");
+    }catch(e){
+      S.agent=prev; save();
+      btn.disabled=false; btn.textContent="Connect and verify";
+      msg.textContent=e.message; msg.style.color="#FF8A7A";
+    }
+  });
+}
+function maskKey(k){
+  if(!k) return "none";
+  if(k.length<=8) return "••••";
+  return k.slice(0,4)+"••••••"+k.slice(-4);
+}
+
+/* ---------- preview ---------- */
+function openPreview(t){
+  if(!t||!t.html){toast("No page in this task yet.");return;}
+  var m=document.getElementById("modal"); m.className="modal wide";
+  m.innerHTML='<div class="mh"><div class="mt">Preview</div><div class="ms">Rendered from the HTML the agent returned, in a sandbox with no access to this page or your key.</div></div>'+
+    '<div class="mb"><iframe class="preview" sandbox="allow-scripts allow-forms" srcdoc="'+esc(t.html)+'"></iframe></div>'+
+    '<div class="mf"><div class="spacer"></div><button class="btn btn-ghost" id="p-close">Close</button><button class="btn btn-primary" id="p-dl">Download .html</button></div>';
+  showModal();
+  document.getElementById("p-close").addEventListener("click",closeModal);
+  document.getElementById("p-dl").addEventListener("click",function(){
+    downloadFile("page-"+t.id+".html",t.html,"text/html");
+  });
+}
+function downloadFile(name,content,mime){
+  var blob=new Blob([content],{type:mime||"text/plain"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+}
+
+/* ---------- modal helpers ---------- */
+function showModal(){document.getElementById("modal-wrap").classList.add("on");}
+function closeModal(){document.getElementById("modal-wrap").classList.remove("on");}
+/* ---------- reports ---------- */
+function startOfDay(d){var x=new Date(d);x.setHours(0,0,0,0);return x.getTime();}
+function reportRange(){
+  var now=new Date(),p=S.report.period;
+  if(p==="7") return {from:startOfDay(now)-6*864e5,to:Date.now(),label:"Last 7 days"};
+  if(p==="30") return {from:startOfDay(now)-29*864e5,to:Date.now(),label:"Last 30 days"};
+  if(p==="custom"){
+    var f=S.report.from?new Date(S.report.from+"T00:00:00").getTime():startOfDay(now);
+    var t=S.report.to?new Date(S.report.to+"T23:59:59").getTime():Date.now();
+    return {from:f,to:t,label:(S.report.from||"start")+" to "+(S.report.to||"today")};
+  }
+  return {from:startOfDay(now),to:Date.now(),label:"Today, "+day(Date.now())};
+}
+function channelOf(text){
+  var s=(text||"").toLowerCase();
+  if(s.indexOf("whatsapp")>-1) return "whatsapp";
+  if(s.indexOf("instagram")>-1||s.indexOf("reel")>-1||s.indexOf("story")>-1||s.indexOf("carousel")>-1) return "instagram";
+  if(s.indexOf("facebook")>-1||s.indexOf(" fb ")>-1) return "facebook";
+  return null;
+}
+function reportData(){
+  var r=reportRange();
+  var tasks=S.tasks.filter(function(t){return t.createdAt>=r.from&&t.createdAt<=r.to;});
+  var by={whatsapp:[],instagram:[],facebook:[]};
+  tasks.forEach(function(t){var c=channelOf(t.text); if(c) by[c].push(t);});
+  var tags={};
+  tasks.forEach(function(t){
+    var m=(t.text||"").match(/#[A-Za-z0-9_]+/g)||[];
+    m.forEach(function(g){ var k=g.toLowerCase(); tags[k]=tags[k]||{tag:g,tasks:[]}; tags[k].tasks.push(t); });
+  });
+  return {range:r,tasks:tasks,by:by,tags:tags};
+}
+function renderRep(){
+  var v=document.getElementById("view"),d=reportData();
+  function counts(list){
+    return {started:list.length,waiting:list.filter(function(t){return t.status==="permission";}).length,done:list.filter(function(t){return t.status==="done";}).length};
+  }
+  function channelCard(title,key,connected,account){
+    var list=d.by[key],c=counts(list);
+    var head='<h3>'+title+'</h3>';
+    if(!connected){
+      return '<div class="rep">'+head+'<div class="none">No '+title+' account connected, so no '+title+' numbers are reported here.</div></div>';
+    }
+    var body='<div class="stat"><span class="num">'+c.started+'</span><span class="k">tasks started</span></div>'+
+      '<div class="stat"><span class="num">'+c.waiting+'</span><span class="k">waiting on your approval</span></div>'+
+      '<div class="stat"><span class="num">'+c.done+'</span><span class="k">finished</span></div>'+
+      '<div style="font-size:11.8px;color:var(--muted-2);margin-top:8px">Account: '+esc(account)+'</div>';
+    if(list.length){
+      body+=list.slice(0,6).map(function(t){return '<div class="task">'+esc(short(t.text,84))+'</div>';}).join("");
+    }else{
+      body+='<div class="none" style="margin-top:10px">No '+title+' task ran in this period.</div>';
+    }
+    return '<div class="rep">'+head+body+'</div>';
+  }
+  var tagKeys=Object.keys(d.tags);
+  var tagBody=tagKeys.length?tagKeys.sort(function(a,b){return d.tags[b].tasks.length-d.tags[a].tasks.length;}).map(function(k){
+    return '<div class="stat"><span class="num">'+d.tags[k].tasks.length+'</span><span class="k">'+esc(d.tags[k].tag)+'</span></div>';
+  }).join(""):'<div class="none">No hashtags appeared in tasks in this period, so nothing is reported for hashtags.</div>';
+  v.innerHTML=
+    '<div class="card"><div class="label">Period</div><div class="period" id="period">'+
+      [["today","Today"],["7","Last 7 days"],["30","Last 30 days"],["custom","Custom"]].map(function(p){
+        return '<button data-period="'+p[0]+'" aria-selected="'+(S.report.period===p[0])+'">'+p[1]+'</button>';
+      }).join("")+
+      (S.report.period==="custom"?'<input type="date" id="rep-from" value="'+esc(S.report.from)+'" style="width:auto"><span style="color:var(--muted-2);font-size:12.4px">to</span><input type="date" id="rep-to" value="'+esc(S.report.to)+'" style="width:auto">':'')+
+      '<div style="flex:1"></div><span style="font-size:12.4px;color:var(--muted-2)">'+esc(d.range.label)+'</span></div>'+
+      '<div class="note" style="margin-top:10px">Every number here comes from tasks this dashboard actually ran in the period. Nothing is estimated and nothing is filled in.</div></div>'+
+    '<div class="rep-grid">'+
+      channelCard("WhatsApp","whatsapp",S.chans.whatsapp.connected,S.chans.whatsapp.account)+
+      channelCard("Instagram","instagram",S.chans.instagram?S.chans.instagram.connected:false,S.chans.instagram?S.chans.instagram.account:"")+
+      channelCard("Facebook","facebook",S.chans.facebook?S.chans.facebook.connected:false,S.chans.facebook?S.chans.facebook.account:"")+
+      '<div class="rep"><h3>Hashtags</h3>'+tagBody+'</div>'+
+    '</div>'+
+    '<div class="card" style="margin-top:16px"><div class="label">Totals in this period</div><div class="stat"><span class="num">'+d.tasks.length+'</span><span class="k">tasks run in total</span></div>'+
+    '<div class="stat"><span class="num">'+d.tasks.filter(function(t){return t.status==="done";}).length+'</span><span class="k">approved and finished</span></div>'+
+    '<div class="stat"><span class="num">'+d.tasks.filter(function(t){return t.status==="permission";}).length+'</span><span class="k">still waiting on you</span></div></div>';
+  Array.prototype.forEach.call(v.querySelectorAll("[data-period]"),function(b){
+    b.addEventListener("click",function(){S.report.period=b.getAttribute("data-period");render();});
+  });
+  var f=document.getElementById("rep-from"),t2=document.getElementById("rep-to");
+  if(f) f.addEventListener("change",function(){S.report.from=f.value;render();});
+  if(t2) t2.addEventListener("change",function(){S.report.to=t2.value;render();});
+  document.getElementById("top-actions").innerHTML='<button class="btn btn-primary" id="pdf-btn">Download PDF</button>';
+  document.getElementById("pdf-btn").addEventListener("click",function(){downloadReport();});
+}
+
+/* ---------- pdf ---------- */
+function pdfSafe(s){
+  return String(s==null?"":s)
+    .replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"')
+    .replace(/[\u2013\u2014]/g,"-").replace(/\u2026/g,"...").replace(/\u00b7/g,"-")
+    .replace(/[^\x20-\x7E\n]/g,"");
+}
+function pdfWrap(par,maxWidth,size){
+  if(!par) return [""];
+  var maxChars=Math.max(20,Math.floor(maxWidth/(size*0.5)));
+  var words=par.split(/\s+/),out=[],cur="";
+  words.forEach(function(w){
+    if((cur+" "+w).trim().length>maxChars){if(cur.trim())out.push(cur.trim());cur=w;}
+    else cur+=" "+w;
+  });
+  if(cur.trim())out.push(cur.trim());
+  return out;
+}
+function pdfLayout(blocks){
+  var pages=[],lines=[],y=0,top=790,bottom=60,left=56,maxWidth=595-112;
+  function newPage(){ if(lines.length) pages.push(lines); lines=[]; y=top; }
+  newPage();
+  blocks.forEach(function(b){
+    var size=b.size||10,bold=!!b.bold,lh=size*1.5;
+    var text=pdfSafe(b.text);
+    text.split("\n").forEach(function(par){
+      pdfWrap(par,maxWidth,size).forEach(function(line){
+        if(y<bottom) newPage();
+        lines.push({x:left,y:y,size:size,bold:bold,text:line});
+        y-=lh;
+      });
+    });
+    if(b.gap) y-=b.gap;
+  });
+  if(lines.length) pages.push(lines);
+  return pages;
+}
+function pdfEscape(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function buildPdf(pages){
+  var objs=[],out="%PDF-1.4\n",offsets=[];
+  function add(body){offsets.push(out.length);out+=body;}
+  var pageIds=[],contentIds=[];
+  var nextId=5;
+  pages.forEach(function(){pageIds.push(nextId);contentIds.push(nextId+1);nextId+=2;});
+  add("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  add("2 0 obj\n<< /Type /Pages /Kids ["+pageIds.map(function(i){return i+" 0 R";}).join(" ")+"] /Count "+pages.length+" >>\nendobj\n");
+  add("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n");
+  add("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n");
+  pages.forEach(function(lines,pi){
+    var stream="";
+    lines.forEach(function(l){
+      stream+="BT /"+(l.bold?"F2":"F1")+" "+l.size+" Tf 1 0 0 1 "+l.x+" "+l.y.toFixed(2)+" Tm ("+pdfEscape(l.text)+") Tj ET\n";
+    });
+    stream+="BT /F1 8 Tf 1 0 0 1 56 40 Tm (Vortixly Desk - page "+(pi+1)+" of "+pages.length+") Tj ET\n";
+    add(pageIds[pi]+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+contentIds[pi]+" 0 R >>\nendobj\n");
+    add(contentIds[pi]+" 0 obj\n<< /Length "+stream.length+" >>\nstream\n"+stream+"endstream\nendobj\n");
+  });
+  var xref=out.length;
+  out+="xref\n0 "+(offsets.length+1)+"\n0000000000 65535 f \n";
+  offsets.forEach(function(o){out+=("0000000000"+o).slice(-10)+" 00000 n \n";});
+  out+="trailer\n<< /Size "+(offsets.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n";
+  var bytes=new Uint8Array(out.length);
+  for(var i=0;i<out.length;i++) bytes[i]=out.charCodeAt(i)&0xff;
+  return bytes;
+}
+function downloadReport(){
+  var d=reportData(),blocks=[];
+  blocks.push({text:"Vortixly",size:22,bold:true});
+  blocks.push({text:"Growth report",size:13,bold:true,gap:2});
+  blocks.push({text:"Period: "+d.range.label,size:10});
+  blocks.push({text:"Generated "+new Date().toLocaleString(),size:9,gap:10});
+  function section(title,key,connected,account){
+    blocks.push({text:title,size:12,bold:true,gap:2});
+    if(!connected){
+      blocks.push({text:"No "+title+" account connected in this period, so no "+title+" numbers are reported.",size:10,gap:8});
+      return;
+    }
+    var list=d.by[key];
+    blocks.push({text:"Account: "+account,size:9});
+    blocks.push({text:"Tasks started: "+list.length,size:10});
+    blocks.push({text:"Waiting on approval: "+list.filter(function(t){return t.status==="permission";}).length,size:10});
+    blocks.push({text:"Finished: "+list.filter(function(t){return t.status==="done";}).length,size:10});
+    if(!list.length) blocks.push({text:"No "+title+" task ran in this period.",size:10});
+    list.slice(0,8).forEach(function(t){
+      blocks.push({text:"- "+short(t.text,120)+"  ["+t.status+"]",size:9});
+    });
+    blocks.push({text:"",size:6,gap:4});
+  }
+  section("WhatsApp","whatsapp",S.chans.whatsapp.connected,S.chans.whatsapp.account);
+  section("Instagram","instagram",S.chans.instagram?S.chans.instagram.connected:false,S.chans.instagram?S.chans.instagram.account:"");
+  section("Facebook","facebook",S.chans.facebook?S.chans.facebook.connected:false,S.chans.facebook?S.chans.facebook.account:"");
+  blocks.push({text:"Hashtags",size:12,bold:true,gap:2});
+  var keys=Object.keys(d.tags);
+  if(!keys.length) blocks.push({text:"No hashtags appeared in tasks in this period.",size:10});
+  keys.sort(function(a,b){return d.tags[b].tasks.length-d.tags[a].tasks.length;}).forEach(function(k){
+    blocks.push({text:d.tags[k].tag+": used in "+d.tags[k].tasks.length+" task(s)",size:10});
+  });
+  blocks.push({text:"",size:6,gap:6});
+  blocks.push({text:"Totals",size:12,bold:true,gap:2});
+  blocks.push({text:"Tasks run in this period: "+d.tasks.length,size:10});
+  blocks.push({text:"Approved and finished: "+d.tasks.filter(function(t){return t.status==="done";}).length,size:10});
+  blocks.push({text:"Still waiting on you: "+d.tasks.filter(function(t){return t.status==="permission";}).length,size:10});
+  blocks.push({text:"Every number in this report comes from tasks this dashboard actually ran. Nothing is estimated.",size:9,gap:2});
+  var bytes=buildPdf(pdfLayout(blocks));
+  var blob=new Blob([bytes],{type:"application/pdf"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download="vortixly-report-"+S.report.period+"-"+new Date().toISOString().slice(0,10)+".pdf";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},3000);
+  toast("Report downloaded.");
+}
+
+/* ---------- boot ---------- */
+Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
+  b.addEventListener("click",function(){S.view=b.getAttribute("data-view");render();});
+});
+document.getElementById("modal-wrap").addEventListener("click",function(e){if(e.target.id==="modal-wrap")closeModal();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
+document.getElementById("reset-demo").addEventListener("click",function(){
+  var m=document.getElementById("modal"); m.className="modal";
+  m.innerHTML='<div class="mh"><div class="mt">Clear this demo</div><div class="ms">Removes every task, the key, the skills you added and the messaging connections from this browser.</div></div>'+
+    '<div class="mf"><div class="spacer"></div><button class="btn btn-ghost" id="r-cancel">Cancel</button><button class="btn btn-primary" id="r-ok">Clear it</button></div>';
+  showModal();
+  document.getElementById("r-cancel").addEventListener("click",closeModal);
+  document.getElementById("r-ok").addEventListener("click",function(){
+    S.tasks=[]; S.skills=seedSkills();
+    S.agent={provider:"gemini",model:"",key:"",connected:false,name:"Desk agent",verifiedAt:null};
+    S.chans={linkedin:{connected:false,account:""},whatsapp:{connected:false,account:""},instagram:{connected:false,account:""},facebook:{connected:false,account:""}};
+    S.view="chat"; S.implTask=null; save(); closeModal(); render(); toast("Cleared. Start with Connect agent.");
+  });
+});
+load();
+if(!S.chans.instagram) S.chans.instagram={connected:false,account:""};
+if(!S.chans.facebook) S.chans.facebook={connected:false,account:""};
+render();
 })();
 </script>
 </body>
