@@ -250,7 +250,7 @@ var PROVIDERS={
   anthropic:{label:"Anthropic",model:"claude-3-5-sonnet-latest",keyHint:"sk-ant-..."}
 };
 var S={
-  tasks:[], skills:[], view:"chat", implTask:null,
+  tasks:[], chat:[], skills:[], view:"chat", implTask:null,
   agent:{provider:"gemini",model:"",key:"",connected:false,name:"Desk agent",verifiedAt:null},
   chans:{linkedin:{connected:false,account:""},whatsapp:{connected:false,account:""}},
   report:{period:"today",from:"",to:""}
@@ -260,13 +260,13 @@ function uid(p){return p+"-"+Math.random().toString(36).slice(2,9);}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function clock(ts){var d=new Date(ts);return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0")+":"+d.getSeconds().toString().padStart(2,"0");}
 function day(ts){var d=new Date(ts);return d.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({tasks:S.tasks,skills:S.skills,agent:S.agent,chans:S.chans}));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({tasks:S.tasks,chat:S.chat,skills:S.skills,agent:S.agent,chans:S.chans}));}catch(e){}}
 function load(){
   try{
     var r=localStorage.getItem(KEY);
     if(r){
       var d=JSON.parse(r);
-      S.tasks=d.tasks||[]; S.skills=d.skills||[]; S.agent=d.agent||S.agent; S.chans=d.chans||S.chans;
+      S.tasks=d.tasks||[]; S.chat=d.chat||[]; S.skills=d.skills||[]; S.agent=d.agent||S.agent; S.chans=d.chans||S.chans;
     }
   }catch(e){}
   if(!S.skills||!S.skills.length) S.skills=seedSkills();
@@ -293,6 +293,45 @@ function statusChip(t){
   return '<span class="chip chip-done"><span class="pip"></span>Done</span>';
 }
 function pushLog(t,line){t.log=t.log||[];t.log.push({ts:Date.now(),line:line});}
+
+/* ---------- intent ---------- */
+function isGreeting(s){
+  var t=s.toLowerCase().replace(/[^a-z\s]/g,"").replace(/\s+/g," ").trim();
+  if(s.length>48) return false;
+  return /^(hi+|hello+|hey+|yo|hola|namaste|good morning|good evening|good afternoon|thanks|thank you|ok|okay|test|sahi|theek|hmm|sup|whats up)\b/.test(t);
+}
+function hasWorkWord(s){
+  var t=" "+s.toLowerCase()+" ";
+  return /\b(build|create|creat|make|write|draft|design|code|develop|fix|rewrite|update|edit|change|send|post|publish|caption|email|message|website|webpage|web page|site|landing|page|dashboard|app|report|plan|research|analyse|analyze|strategy|copy|blog|ad|ads|campaign|script|list|summar|proposal|quote|invoice|reply|follow up|audit|review|launch|pitch|deck|logo|brand)\b/.test(t);
+}
+function isWorkRequest(s){
+  if(!s||!s.trim()) return false;
+  if(isGreeting(s)) return false;
+  if(hasWorkWord(s)) return true;
+  return s.trim().length>60;
+}
+function isBuildRequest(s){
+  return /\b(website|webpage|web page|site|landing|page|html|dashboard|app|interface|ui)\b/i.test(s||"");
+}
+function bannedNarration(s){
+  return /\b(completed|built|finished|verified|delivered|all done|i have built|i've built)\b/i.test(s||"");
+}
+function isExternal(s){
+  return /\b(send|email|e-mail|message|dm|post|publish|share|deliver|reply|deploy|go live|push live|announce)\b/i.test(s||"");
+}
+function gateLine(t){
+  var who="the client";
+  var m=/\bto ([A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)?)/.exec(t.text||"");
+  if(m) who=m[1];
+  var what=short(t.text.replace(/\s+/g," ").trim(),110);
+  return "About to send: "+what+" to "+who+".";
+}
+function chatSystem(){
+  return "You are the agent inside Vortixly Desk. The user has just typed something that is not a work request. "+
+    "Answer in one or two short sentences, plainly, and stop. "+
+    "You have not done any work. Never say you built, wrote, completed, verified, delivered or finished anything. "+
+    "Never describe a task you have not been given. If they seem to want work, ask them to send it as a task in one line.";
+}
 
 /* ---------- providers ---------- */
 async function callModel(system,user,maxTokens){
@@ -356,14 +395,18 @@ function stagePrompt(t,stage,prev){
     ctx+="\nWhat you have already produced for this task:\n";
     prev.forEach(function(p){ctx+="\n["+p.label+"]\n"+p.text+"\n";});
   }
+  var build=t.isBuild;
   var asks={
-    research:"Step 1 of 5, research. List what you need to know before doing this: audience, current state, constraints. Four short bullets, no preamble.",
-    read:"Step 2 of 5, read about it. State the three facts you will act on and the one assumption you are making. Plain sentences, no preamble.",
-    work:"Step 3 of 5, do the work. Produce the deliverable itself, complete and ready to use. No commentary about what you are doing. If it is a website or page, output full standalone HTML in a ```html block.",
-    implement:"Step 4 of 5, implement. In at most five short bullets: what you produced, where it goes, and what you checked. No preamble.",
-    done:"Step 5 of 5. The user approved it. Write two short lines: what was finished, and the message that would go to the client. No preamble."
+    research:"Step 1 of 5, research. In at most four short bullets, say what you are checking and what you find. Present tense, first person. Do not summarise the task as finished.",
+    read:"Step 2 of 5, reading. Give the three facts you will act on and the one assumption you are making. Present tense. No completion claims.",
+    work: build
+      ? "Step 3 of 5, building. Return ONE complete standalone HTML document inside a single ```html fenced block. It must include <!DOCTYPE html>, a head with all styles inline, and the full body with real copy written for this brief. No commentary inside the block. No placeholders, no ellipses, no 'rest of the code here'. Outside the block write one short line naming the page."
+      : "Step 3 of 5, working. Produce the deliverable itself, complete and ready to use. Present tense. Do not describe what you would do, do it.",
+    implement:"Step 4 of 5. In at most four short bullets, say what is now in the task and what you are checking. Present tense. Do not claim it is finished, approved or sent.",
+    done:"Step 5 of 5. The user approved it. Two short lines only: what is ready now, and the one message that would go to the client."
   };
-  return ctx+"\n"+asks[stage];
+  var ban="\n\nNever write the words completed, built, finished, verified or delivered. You are reporting a step, not a result.";
+  return ctx+"\n"+asks[stage]+((stage==="research"||stage==="read"||stage==="implement")?ban:"");
 }
 
 /* ---------- engine ---------- */
@@ -379,56 +422,71 @@ function pump(){
 async function runTask(t){
   try{
     if(!isLive()){ demoRun(t); return; }
-    pushLog(t,"Live run started on "+esc(S.agent.model||PROVIDERS[S.agent.provider].model)+".");
+    pushLog(t,"Live run started.");
     var order=["research","read","work","implement"];
     for(var i=0;i<order.length;i++){
       var st=order[i];
       t.stage=st; save(); render();
       pushLog(t,"["+STAGES[stageIndex(st)].n+"] calling the model.");
       var prev=order.slice(0,i).map(function(k){return {label:STAGES[stageIndex(k)].n,text:t.steps[k]||""};});
-      var out=await callModel(systemPrompt(),stagePrompt(t,st,prev),st==="work"?3000:900);
+      var out=await callModel(systemPrompt(),stagePrompt(t,st,prev),st==="work"?4000:800);
+      if(st!=="work"&&bannedNarration(out)){
+        out=await callModel(systemPrompt(),"Rewrite this as work in progress, present tense, first person. Never use the words completed, built, finished, verified or delivered.\n\n"+out,400);
+      }
+      if(st==="work"&&t.isBuild&&!extractHtml(out)){
+        out=await callModel(systemPrompt(),stagePrompt(t,"work",prev)+"\n\nYour previous reply had no ```html block. Return the complete standalone HTML document inside one ```html fenced block now, and nothing else.",4000);
+      }
       t.steps[st]=out;
       var html=extractHtml(out); if(html) t.html=html;
       pushLog(t,"["+STAGES[stageIndex(st)].n+"] done, "+out.length+" characters back.");
       save(); render();
     }
-    t.stage="permission"; t.status="permission";
-    pushLog(t,"Stopped at the permission step. Nothing has gone out.");
-    save(); render(); pump(); toast("A task is waiting for your approval.");
+    if(t.isBuild&&!t.html){
+      t.noHtml=true;
+      pushLog(t,"The model did not return HTML for this build task.");
+    }
+    if(t.external){
+      t.stage="permission"; t.status="permission"; t.gate=gateLine(t);
+      pushLog(t,"Stopped: "+t.gate);
+      save(); render(); pump(); toast("One thing is waiting on your approval.");
+    }else{
+      await finishTask(t);
+    }
   }catch(e){
     t.status="error"; t.error=e.message||String(e);
     pushLog(t,"Failed: "+t.error);
     save(); render(); pump(); toast("The run failed. The error is on the task.");
   }
 }
+async function finishTask(t){
+  t.status="running"; t.stage="done"; save(); render();
+  pushLog(t,"Running the last step.");
+  var prev=["research","read","work","implement"].map(function(k){return {label:STAGES[stageIndex(k)].n,text:t.steps[k]||""};});
+  var out=await callModel(systemPrompt(),stagePrompt(t,"done",prev),400);
+  t.steps.done=out; t.finishedAt=Date.now(); t.status="done";
+  pushLog(t,"Done.");
+  save(); render(); pump();
+}
+
 async function approve(t){
   if(t.status!=="permission") return;
   if(!isLive()){
-    t.status="running"; t.stage="done";
-    pushLog(t,"Approved. Finishing.");
-    save(); render();
+    t.status="running"; t.stage="done"; save(); render();
+    pushLog(t,"Approved. Marking it sent inside this dashboard.");
     clearTimeout(timers[t.id]);
     timers[t.id]=setTimeout(function(){
       t.status="done"; t.finishedAt=Date.now();
-      t.steps.done="Finished. The result is recorded on this task and would go to the client on the connected channel.";
+      t.steps.done="Approved. Marked as sent in this dashboard. No channel is connected, so nothing actually left the browser.";
       pushLog(t,"Done.");
       save(); render(); pump();
-    },1200);
+    },1000);
     return;
   }
-  t.status="running"; t.stage="done"; save(); render();
-  pushLog(t,"Approved by you at "+clock(Date.now())+". Running the last step.");
-  try{
-    var prev=["research","read","work","implement"].map(function(k){return {label:STAGES[stageIndex(k)].n,text:t.steps[k]||""};});
-    var out=await callModel(systemPrompt(),stagePrompt(t,"done",prev),500);
-    t.steps.done=out; t.finishedAt=Date.now(); t.status="done";
-    pushLog(t,"Done.");
-    save(); render(); pump(); toast("Approved and finished.");
-  }catch(e){
-    t.status="error"; t.error=e.message||String(e);
-    pushLog(t,"Failed: "+t.error); save(); render();
-  }
+  pushLog(t,"Approved by you at "+clock(Date.now())+".");
+  try{ await finishTask(t); }
+  catch(e){ t.status="error"; t.error=e.message||String(e); pushLog(t,"Failed: "+t.error); save(); render(); pump(); }
 }
+
 function extractHtml(s){
   var m=/```html\s*([\s\S]*?)```/i.exec(s||"");
   if(m) return m[1].trim();
@@ -442,13 +500,17 @@ function demoRun(t){
     if(t.status==="error") return;
     var st=STAGES[i];
     if(st.k==="permission"){
-      t.stage="permission"; t.status="permission";
-      pushLog(t,"Stopped at the permission step. Nothing has gone out.");
-      save(); render(); pump(); toast("A task is waiting for your approval."); return;
+      if(t.external){
+        t.stage="permission"; t.status="permission"; t.gate=gateLine(t);
+        pushLog(t,"Stopped: "+t.gate);
+        save(); render(); pump(); toast("One thing is waiting on your approval.");
+        return;
+      }
+      i++; step(); return;
     }
     if(st.k==="done"){
       t.stage="done"; t.status="done"; t.finishedAt=Date.now();
-      t.steps.done="Finished. The result is recorded on this task.";
+      t.steps.done="Finished and recorded in the dashboard.";
       pushLog(t,"Done."); save(); render(); pump(); return;
     }
     t.stage=st.k;
@@ -456,9 +518,9 @@ function demoRun(t){
     t.steps[st.k]=demoText(t,st.k);
     save(); render();
     i++;
-    timers[t.id]=setTimeout(step,i===1?2200:2600);
+    timers[t.id]=setTimeout(step,i===1?1800:2200);
   }
-  timers[t.id]=setTimeout(step,600);
+  timers[t.id]=setTimeout(step,500);
 }
 function demoText(t,k){
   var line=short(t.text,90);
@@ -514,36 +576,45 @@ function render(){
   else renderConnect();
 }
 
+function replyFor(t){
+  if(t.status==="error") return "That run failed: "+t.error;
+  if(t.status==="queued") return "Queued. I will start it in a moment.";
+  if(t.status==="running") return "Working. "+STAGES[stageIndex(t.stage)].n+".";
+  if(t.status==="permission") return (t.gate||"Ready for your approval.")+" Nothing leaves until you say so.";
+  return short((t.steps&&t.steps.done)||"Finished and recorded in the dashboard.",320);
+}
 function renderChat(){
-  var v=document.getElementById("view"),feed="";
-  if(!S.tasks.length){
-    feed='<div class="msg agent"><div class="who">AI</div><div class="bubble">Give me the first task. Write it the way you would say it to a person, and I will work through it and stop for your approval before anything goes out.</div></div>';
-  }else{
-    S.tasks.slice(-6).forEach(function(t){
-      feed+='<div class="msg user"><div class="who">You</div><div class="bubble">'+esc(t.text)+'</div></div>';
-      var reply;
-      if(t.status==="error") reply="That run failed: "+t.error;
-      else if(t.status==="done") reply=(t.steps.done||"Finished and recorded.")+" The full run is in Implementation.";
-      else if(t.status==="permission") reply=(t.steps.implement||"I have the work ready.")+"\n\nNothing goes out until you approve it.";
-      else if(t.status==="queued") reply="Queued. I will start as soon as the one ahead of it finishes.";
-      else reply="Working. Currently at "+STAGES[stageIndex(t.stage)].n.toLowerCase()+".";
-      feed+='<div class="msg agent"><div class="who">AI</div><div class="bubble">'+esc(short(reply,700))+
-        (t.status==="permission"?'<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and let it finish</button></div>':'')+
-        (t.html&&t.status!=="queued"?'<div style="margin-top:10px"><button class="btn btn-sm" data-preview="'+t.id+'">Preview the page</button></div>':'')+
-        '</div></div>';
-    });
-  }
+  var v=document.getElementById("view");
+  var items=[];
+  (S.chat||[]).forEach(function(c){items.push({ts:c.ts,chat:c});});
+  S.tasks.forEach(function(t){items.push({ts:t.createdAt,task:t});});
+  items.sort(function(a,b){return a.ts-b.ts;});
+  if(!items.length) items=[{ts:0,greet:true}];
+  var feed=items.slice(-8).map(function(it){
+    if(it.greet) return '<div class="msg agent"><div class="who">AI</div><div class="bubble">Give me the first task. Write it the way you would say it to a person. Ask me a question and I will just answer it.</div></div>';
+    if(it.chat){
+      var c=it.chat;
+      return '<div class="msg user"><div class="who">You</div><div class="bubble">'+esc(c.text)+'</div></div>'+
+        '<div class="msg agent"><div class="who">AI</div><div class="bubble">'+esc(c.reply||"Thinking.")+'</div></div>';
+    }
+    var t=it.task;
+    return '<div class="msg user"><div class="who">You</div><div class="bubble">'+esc(t.text)+'</div></div>'+
+      '<div class="msg agent"><div class="who">AI</div><div class="bubble">'+esc(replyFor(t))+
+      (t.status==="permission"?'<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and finish</button></div>':'')+
+      (t.html?'<div style="margin-top:10px"><button class="btn btn-sm" data-preview="'+t.id+'">Preview the page</button></div>':'')+
+      '</div></div>';
+  }).join("");
   var q="";
   var all=S.tasks.slice().reverse();
   if(!all.length) q='<div class="empty">No tasks yet. Whatever you send above shows up here with its state.</div>';
   all.forEach(function(t){
-    q+='<div class="qrow" data-open="'+t.id+'"><div><div class="txt">'+esc(short(t.text,88))+'</div><div class="next">'+esc(nextLine(t))+'</div></div><div class="spacer"></div>'+statusChip(t)+'</div>';
+    q+='<div class="qrow" data-open="'+t.id+'"><div><div class="txt">'+esc(short(t.text,88))+'</div><div class="next">'+esc(t.status==="permission"&&t.gate?t.gate:nextLine(t))+'</div></div><div class="spacer"></div>'+statusChip(t)+'</div>';
   });
   v.innerHTML=
     '<div class="chat" id="chat-feed">'+feed+'</div>'+
-    '<div class="composer"><textarea id="composer" placeholder="Tell the agent what to do. For example: build a one page site for a logistics client, dark theme, with pricing and a contact form."></textarea>'+
+    '<div class="composer"><textarea id="composer" placeholder="Ask a question, or give the agent a task in one line."></textarea>'+
     '<div class="row"><span class="hintline">'+(isLive()?"Sending as "+esc(S.agent.name):"Demo mode. Connect a key in Connect agent to run this live.")+'</span><div class="spacer"></div>'+
-    '<button class="btn btn-primary btn-sm" id="send">Send task</button></div></div>'+
+    '<button class="btn btn-primary btn-sm" id="send">Send</button></div></div>'+
     '<div class="panel"><div class="panel-head"><span class="t">Work queue</span><div class="spacer"></div>'+
     '<span class="chip chip-run"><span class="pip"></span>'+running().length+' running</span> <span class="chip chip-queue"><span class="pip"></span>'+queued().length+' queued</span></div>'+q+'</div>';
   var ta=document.getElementById("composer");
@@ -558,9 +629,11 @@ function renderChat(){
   Array.prototype.forEach.call(v.querySelectorAll("[data-preview]"),function(b){
     b.addEventListener("click",function(){openPreview(taskOf(b.getAttribute("data-preview")));});
   });
+  var f=document.getElementById("chat-feed"); if(f) f.scrollIntoView({block:"end"});
   function submit(){
     var text=ta.value.trim();
     if(!text){ta.focus();return;}
+    if(!isWorkRequest(text)){ handleChat(text,ta); return; }
     var heavy=enabledChars();
     if(heavy>30000){
       var m=document.getElementById("modal"); m.className="modal";
@@ -574,11 +647,36 @@ function renderChat(){
     }
     doSubmit(text);
   }
-  function doSubmit(text){
-    var t={id:uid("t"),text:text,createdAt:Date.now(),status:"queued",stage:"research",log:[],steps:{},html:null,error:null};
-    S.tasks.push(t); document.getElementById("composer").value=""; pushLog(t,"Queued.");
-    save(); render(); pump();
+}
+function handleChat(text,ta){
+  S.chat=S.chat||[];
+  var item={ts:Date.now(),text:text,reply:"",pending:isLive()};
+  S.chat.push(item);
+  if(ta) ta.value="";
+  save(); render();
+  if(isLive()){
+    callModel(chatSystem(),text,220).then(function(out){
+      item.pending=false;
+      item.reply=(out||"").trim()||"I am here. Send me a task when you are ready.";
+      save(); render();
+    }).catch(function(e){
+      item.pending=false;
+      item.reply="I could not reach the model: "+e.message;
+      save(); render();
+    });
+  }else{
+    item.pending=false;
+    item.reply="I am in demo mode until a key is connected, so I cannot answer properly yet. Connect a key in Connect agent, or send me a task and I will walk it through the stages.";
+    save(); render();
   }
+}
+function doSubmit(text){
+  var t={id:uid("t"),text:text,createdAt:Date.now(),status:"queued",stage:"research",log:[],steps:{},html:null,error:null,
+    isBuild:isBuildRequest(text),external:isExternal(text)};
+  S.tasks.push(t);
+  var ta=document.getElementById("composer"); if(ta) ta.value="";
+  pushLog(t,"Queued.");
+  save(); render(); pump();
 }
 
 function renderImpl(){
@@ -1080,4 +1178,4 @@ render();
 })();
 </script>
 </body>
-</html>
+  </html>
