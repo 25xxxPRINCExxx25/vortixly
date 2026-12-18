@@ -247,12 +247,12 @@ var STAGES=[
 ];
 var PROVIDERS={
   gemini:{label:"Google Gemini",model:"gemini-3.5-flash-lite",keyHint:"AIza..."},
-  openai:{label:"OpenAI",model:"gpt-4o-mini",keyHint:"sk-..."},
-  anthropic:{label:"Anthropic",model:"claude-3-5-sonnet-latest",keyHint:"sk-ant-..."}
+  anthropic:{label:"Claude (Anthropic)",model:"claude-sonnet-4-5",keyHint:"sk-ant-..."},
+  openai:{label:"OpenAI",model:"gpt-4o-mini",keyHint:"sk-..."}
 };
 var S={
   tasks:[], chat:[], skills:[], view:"chat", implTask:null,
-  agent:{provider:"gemini",model:"",key:"",connected:false,name:"Desk agent",verifiedAt:null},
+  agent:{provider:"gemini",model:"",key:"",connected:false,name:"Desk agent",verifiedAt:null,mcpUrl:""},
   chans:{linkedin:{connected:false,account:""},whatsapp:{connected:false,account:""}},
   mcp:{url:"",token:"",connected:false,serverName:"",tools:[]},
   report:{period:"today",from:"",to:""}
@@ -425,9 +425,10 @@ async function callModel(system,user,maxTokens){
       if(!r2.ok) throw new Error(errMsg(j2,r2));
       return (((j2.choices||[])[0]||{}).message||{}).content||"";
     }
-    var r3=await fetchRetry(function(){return fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ctrl.signal,
-      headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-      body:JSON.stringify({model:model,max_tokens:maxTokens||1400,system:system,messages:[{role:"user",content:user}]})});});
+    var h3={"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
+    var b3={model:model,max_tokens:maxTokens||1400,system:system,messages:[{role:"user",content:user}]};
+    if(S.agent.mcpUrl){ h3["anthropic-beta"]="mcp-client-2025-04-04"; b3.mcp_servers=[{type:"url",url:S.agent.mcpUrl,name:"desk-mcp"}]; }
+    var r3=await fetchRetry(function(){return fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ctrl.signal,headers:h3,body:JSON.stringify(b3)});});
     var j3=await r3.json().catch(function(){return {};});
     if(!r3.ok) throw new Error(errMsg(j3,r3));
     return ((j3.content||[]).filter(function(c){return c.type==="text";}).map(function(c){return c.text;}).join("")).trim();
@@ -1030,6 +1031,7 @@ function renderConnect(){
       '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><span class="pip on"></span><div><div style="font-size:16px;font-weight:600">'+esc(a.name)+'</div><div style="font-size:12.4px;color:var(--muted-2)">Taking work from Chat now.</div></div><div style="flex:1"></div><span class="chip chip-live"><span class="pip" style="background:#fff"></span>Live</span></div>'+
       '<div class="kv"><span class="k">Model</span><span style="font-family:var(--mono);font-size:12.4px">'+esc(a.model||PROVIDERS[a.provider].model)+'</span></div>'+
       '<div class="kv"><span class="k">Key</span><span style="font-family:var(--mono);font-size:12.4px">'+esc(maskKey(a.key))+'</span></div>'+
+      (a.provider==="anthropic"&&a.mcpUrl?'<div class="kv"><span class="k">MCP server</span><span style="word-break:break-all">'+esc(a.mcpUrl)+'</span></div>':'')+
       '<div class="kv"><span class="k">Verified</span><span>'+(a.verifiedAt?day(a.verifiedAt)+" at "+clock(a.verifiedAt):"not checked")+'</span></div>'+
       '<div class="kv"><span class="k">Where it is</span><span>Stored in this browser only. Sent to the provider\'s own endpoint when the agent runs, nowhere else.</span></div>'+
       '<div style="margin-top:16px;display:flex;gap:8px"><button class="btn btn-sm" id="test-agent">Test the connection</button><button class="btn btn-sm btn-ghost" id="disconnect-agent">Disconnect</button></div>'+
@@ -1057,6 +1059,7 @@ function renderConnect(){
     '<div class="field"><div class="lab">Name on the interface</div><input id="c-name" value="'+esc(a.name||"")+'" placeholder="What should we call it?"></div>'+
     '<div class="grid2" style="gap:13px"><div class="field"><div class="lab">Provider</div><select id="c-provider">'+opts+'</select></div>'+
     '<div class="field"><div class="lab">Model</div><input id="c-model" value="'+esc(a.model||PROVIDERS[a.provider].model)+'" placeholder="Model name"></div></div>'+
+    '<div class="field" id="c-mcp-wrap" style="display:'+(a.provider==="anthropic"?"block":"none")+'"><div class="lab">MCP server (optional)</div><input id="c-mcp" placeholder="https://your-mcp-server.example.com/mcp" value="'+esc(a.mcpUrl||"")+'"><div class="note">Handed to Claude as a remote MCP server so it uses it on its own side. Leave it empty and Claude works as a plain model.</div></div>'+
     '<div class="field"><div class="lab">API key</div><input id="c-key" type="password" placeholder="'+PROVIDERS[a.provider].keyHint+'" autocomplete="off">'+
     '<div class="note">The key stays in this browser. It is sent only to the provider\'s own endpoint when the agent runs.</div></div>'+
     '<div style="display:flex;align-items:center;gap:12px;margin-top:4px"><button class="btn btn-primary" id="c-connect">Connect and verify</button><span id="conn-msg" style="font-size:12.6px;color:var(--muted-2)"></span></div></div>'+
@@ -1069,18 +1072,21 @@ function renderConnect(){
   document.getElementById("c-provider").addEventListener("change",function(e){
     var p=e.target.value; document.getElementById("c-model").value=PROVIDERS[p].model;
     document.getElementById("c-key").placeholder=PROVIDERS[p].keyHint;
+    document.getElementById("c-mcp-wrap").style.display=(p==="anthropic")?"block":"none";
   });
   document.getElementById("c-connect").addEventListener("click",async function(){
     var name=document.getElementById("c-name").value.trim()||"Desk agent";
     var provider=document.getElementById("c-provider").value;
     var model=document.getElementById("c-model").value.trim()||PROVIDERS[provider].model;
     var key=document.getElementById("c-key").value.trim();
+    var mcpEl=document.getElementById("c-mcp");
+    var mcpUrl=mcpEl?mcpEl.value.trim():"";
     var msg=document.getElementById("conn-msg");
     if(!key){ msg.textContent="Paste a key first."; msg.style.color="#FF8A7A"; return; }
     var btn=document.getElementById("c-connect"); btn.disabled=true; btn.textContent="Checking the key...";
     msg.textContent="Sending one small request to the provider."; msg.style.color="var(--muted-2)";
-    var prev={provider:S.agent.provider,model:S.agent.model,key:S.agent.key,connected:S.agent.connected,name:S.agent.name,verifiedAt:S.agent.verifiedAt};
-    S.agent={provider:provider,model:model,key:key,connected:false,name:name,verifiedAt:null};
+    var prev={provider:S.agent.provider,model:S.agent.model,key:S.agent.key,connected:S.agent.connected,name:S.agent.name,verifiedAt:S.agent.verifiedAt,mcpUrl:S.agent.mcpUrl||""};
+    S.agent={provider:provider,model:model,key:key,connected:false,name:name,verifiedAt:null,mcpUrl:(provider==="anthropic"?mcpUrl:"")};
     try{
       var out=await callModel("You are a connection check.","Reply with the single word: ready",20);
       S.agent.connected=true; S.agent.verifiedAt=Date.now(); save(); render();
@@ -1194,7 +1200,9 @@ async function callModelTools(system,msgs,tools,maxTokens){
   });
   var abody={model:model,max_tokens:maxTokens||3000,system:system,messages:am};
   if(tools.length) abody.tools=tools.map(function(t){return {name:t.name,description:t.description,input_schema:t.parameters};});
-  var r3=await fetchRetry(function(){return fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(abody)});});
+  var h3={"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
+  if(S.agent.mcpUrl){ h3["anthropic-beta"]="mcp-client-2025-04-04"; abody.mcp_servers=[{type:"url",url:S.agent.mcpUrl,name:"desk-mcp"}]; }
+  var r3=await fetchRetry(function(){return fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:h3,body:JSON.stringify(abody)});});
   var j3=await r3.json().catch(function(){return {};});
   if(!r3.ok) throw new Error(errMsg(j3,r3));
   var blocks=(j3.content||[]);
@@ -1596,4 +1604,4 @@ render();
 })();
 </script>
 </body>
-     </html>
+  </html>
