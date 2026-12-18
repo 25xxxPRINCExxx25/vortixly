@@ -288,6 +288,7 @@ function waiting(){return S.tasks.filter(function(t){return t.status==="permissi
 function isLive(){return !!(S.agent.connected&&S.agent.key);}
 function short(t,n){t=String(t||"");return t.length>n?t.slice(0,n-1)+"…":t;}
 function statusChip(t){
+  if(t.status==="blocked") return '<span class="chip chip-perm"><span class="pip"></span>Needs a search tool</span>';
   if(t.status==="rejected") return '<span class="chip" style="color:#FF8A7A;border-color:rgba(232,64,47,.45);background:rgba(232,64,47,.1)"><span class="pip" style="background:#FF8A7A"></span>Rejected</span>';
   if(t.status==="error") return '<span class="chip chip-perm" style="color:#FF8A7A;border-color:rgba(232,64,47,.4);background:rgba(232,64,47,.1)"><span class="pip"></span>Failed</span>';
   if(t.status==="running") return '<span class="chip chip-run"><span class="pip"></span>Running</span>';
@@ -316,6 +317,59 @@ function isWorkRequest(s){
 function isBuildRequest(s){
   return /\b(website|webpage|web page|site|landing|page|html|dashboard|app|interface|ui)\b/i.test(s||"");
 }
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+var CURRENT=null, lastToast=0;
+function toastOnce(msg){ var now=Date.now(); if(now-lastToast<9000) return; lastToast=now; toast(msg); }
+function splitSents(s){ return String(s).match(/[^.!?]+[.!?]*/g)||[String(s)]; }
+var CLAIM=/\b(completed|built|verified|delivered|successfully|has been|have been)\b|\b(is|are)\s+(now\s+)?ready\b/i;
+function scrubNarration(text){
+  if(!text) return text;
+  var lines=String(text).split("\n"), fence=false, out=[], changed=false;
+  for(var i=0;i<lines.length;i++){
+    var ln=lines[i];
+    if(/^\s*```/.test(ln)){ fence=!fence; out.push(ln); continue; }
+    if(fence){ out.push(ln); continue; }
+    var sents=splitSents(ln), keep=[];
+    for(var j=0;j<sents.length;j++){
+      if(CLAIM.test(sents[j])){ changed=true; continue; }
+      keep.push(sents[j]);
+    }
+    var line=keep.join("").replace(/\s{2,}/g," ").trim();
+    if(line) out.push(line);
+  }
+  var res=out.join("\n").trim();
+  return {text:res,changed:changed};
+}
+function scrubFor(text,stage,t){
+  var r=scrubNarration(text);
+  if(r.changed&&CURRENT) pushLog(CURRENT,"Removed a line that claimed finished work.");
+  if(!r.text){
+    if(stage==="work") return t&&t.html?"The page is in this task.":"The draft is in this task.";
+    if(stage==="done") return "Recorded in the dashboard.";
+    return "Nothing to show from this step.";
+  }
+  return r.text;
+}
+function needsResearch(s){
+  return /\b(research|find|search|look ?up|latest|current|news|trend|trends|youtube|tutorials?|compare|market|competitors?|sources?|videos?)\b/i.test(s||"");
+}
+function hasSearchTool(){
+  if(!(S.mcp&&S.mcp.connected)) return false;
+  return (S.mcp.tools||[]).some(function(t){return /search|web|browse|fetch|lookup|serp|google/i.test(t.name||"");});
+}
+async function fetchRetry(doFetch){
+  var delays=[0,2000,5000,10000];
+  for(var i=0;i<delays.length;i++){
+    if(delays[i]>0){
+      toastOnce("Model is rate limited, retrying");
+      if(CURRENT) pushLog(CURRENT,"Model is rate limited, retrying in "+(delays[i]/1000)+"s.");
+      await sleep(delays[i]);
+    }
+    var r=await doFetch();
+    if(r.status!==429) return r;
+  }
+  throw new Error("The model is rate limited. This key has hit its limit for now; turning on billing for the key lifts it.");
+}
 function bannedNarration(s){
   return /\b(completed|built|finished|verified|delivered|all done|i have built|i've built)\b/i.test(s||"");
 }
@@ -341,9 +395,9 @@ function gateLine(t){
 }
 function chatSystem(){
   return "You are the agent inside Vortixly Desk. The user has just typed something that is not a work request. "+
-    "Answer in one or two short sentences, plainly, and stop. "+
+    "Reply the way a good assistant would: warm, brief, one or two sentences, and stop. "+
     "You have not done any work. Never say you built, wrote, completed, verified, delivered or finished anything. "+
-    "Never describe a task you have not been given. If they seem to want work, ask them to send it as a task in one line.";
+    "Never describe a task you have not been given. Never tell the user how to phrase a request.";
 }
 
 /* ---------- providers ---------- */
@@ -354,9 +408,9 @@ async function callModel(system,user,maxTokens){
   try{
     if(p==="gemini"){
       var u="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
-      var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+      var r=await fetchRetry(function(){return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
         body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:user}]}],
-          generationConfig:{temperature:0.7,maxOutputTokens:maxTokens||1400}})});
+          generationConfig:{temperature:0.7,maxOutputTokens:maxTokens||1400}})});});
       var j=await r.json().catch(function(){return {};});
       if(!r.ok) throw new Error(errMsg(j,r));
       var cand=(j.candidates||[])[0];
@@ -364,16 +418,16 @@ async function callModel(system,user,maxTokens){
       return ((cand.content&&cand.content.parts)||[]).map(function(x){return x.text||"";}).join("").trim();
     }
     if(p==="openai"){
-      var r2=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",signal:ctrl.signal,
+      var r2=await fetchRetry(function(){return fetch("https://api.openai.com/v1/chat/completions",{method:"POST",signal:ctrl.signal,
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-        body:JSON.stringify({model:model,max_tokens:maxTokens||1400,messages:[{role:"system",content:system},{role:"user",content:user}]})});
+        body:JSON.stringify({model:model,max_tokens:maxTokens||1400,messages:[{role:"system",content:system},{role:"user",content:user}]})});});
       var j2=await r2.json().catch(function(){return {};});
       if(!r2.ok) throw new Error(errMsg(j2,r2));
       return (((j2.choices||[])[0]||{}).message||{}).content||"";
     }
-    var r3=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ctrl.signal,
+    var r3=await fetchRetry(function(){return fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ctrl.signal,
       headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-      body:JSON.stringify({model:model,max_tokens:maxTokens||1400,system:system,messages:[{role:"user",content:user}]})});
+      body:JSON.stringify({model:model,max_tokens:maxTokens||1400,system:system,messages:[{role:"user",content:user}]})});});
     var j3=await r3.json().catch(function(){return {};});
     if(!r3.ok) throw new Error(errMsg(j3,r3));
     return ((j3.content||[]).filter(function(c){return c.type==="text";}).map(function(c){return c.text;}).join("")).trim();
@@ -435,6 +489,7 @@ function pump(){
 async function runTask(t){
   try{
     if(!isLive()){ demoRun(t); return; }
+    CURRENT=t;
     pushLog(t,"Live run started.");
     var pre=["research","read"];
     for(var i=0;i<pre.length;i++){
@@ -443,9 +498,7 @@ async function runTask(t){
       pushLog(t,"["+STAGES[stageIndex(st)].n+"] calling the model.");
       var prev=pre.slice(0,i).map(function(k){return {label:STAGES[stageIndex(k)].n,text:t.steps[k]||""};});
       var out=await callModel(systemPrompt(),stagePrompt(t,st,prev),800);
-      if(bannedNarration(out)){
-        out=await callModel(systemPrompt(),"Rewrite this as work in progress, present tense, first person. Never use the words completed, built, finished, verified or delivered.\n\n"+out,400);
-      }
+      out=scrubFor(out,st,t);
       t.steps[st]=out;
       pushLog(t,"["+STAGES[stageIndex(st)].n+"] done, "+out.length+" characters back.");
       save(); render();
@@ -475,6 +528,7 @@ async function workStage(t,msgs){
         out=await callModel(systemPrompt(),stagePrompt(t,"work",prevFor(t,["research","read"]))+"\n\nYour previous reply had no ```html block. Return the complete standalone HTML document inside one ```html fenced block now, and nothing else.",4000);
       }
     }
+    out=scrubFor(out,"work",t);
     t.steps.work=out;
     var html=extractHtml(out); if(html) t.html=html;
     pushLog(t,"["+STAGES[stageIndex("work")].n+"] done, "+out.length+" characters back.");
@@ -489,9 +543,7 @@ async function afterWork(t){
   t.stage="implement"; save(); render();
   pushLog(t,"["+STAGES[stageIndex("implement")].n+"] calling the model.");
   var out=await callModel(systemPrompt(),stagePrompt(t,"implement",prevFor(t,["research","read","work"])),800);
-  if(bannedNarration(out)){
-    out=await callModel(systemPrompt(),"Rewrite this as work in progress, present tense, first person. Never use the words completed, built, finished, verified or delivered.\n\n"+out,400);
-  }
+  out=scrubFor(out,"implement",t);
   t.steps.implement=out;
   pushLog(t,"["+STAGES[stageIndex("implement")].n+"] done, "+out.length+" characters back.");
   save(); render();
@@ -511,7 +563,7 @@ async function finishTask(t){
   t.status="running"; t.stage="done"; save(); render();
   pushLog(t,"Running the last step.");
   var out=await callModel(systemPrompt(),stagePrompt(t,"done",prevFor(t,["research","read","work","implement"])),400);
-  t.steps.done=out; t.finishedAt=Date.now(); t.status="done";
+  t.steps.done=scrubFor(out,"done",t); t.finishedAt=Date.now(); t.status="done";
   pushLog(t,"Done.");
   save(); render(); pump();
 }
@@ -531,6 +583,7 @@ async function approve(t){
   pushLog(t,"Approved by you at "+clock(Date.now())+".");
   t.status="running"; save(); render();
   try{
+    CURRENT=t;
     if(t.pendingTool){
       var pt=t.pendingTool; t.pendingTool=null;
       var res=await mcpCallTool(pt.name,pt.args);
@@ -605,6 +658,7 @@ var TITLES={
   connect:["Connect agent","Your key, your model, your name on it."]
 };
 function nextLine(t){
+  if(t.status==="blocked") return "Needs a search tool. Nothing was run.";
   if(t.status==="error") return "Failed. Open the task to read the error.";
   if(t.status==="queued") return "Next: research, then it stops for your approval.";
   if(t.status==="permission") return "Waiting for your approval to finish.";
@@ -645,6 +699,7 @@ function replyFor(t){
   if(t.status==="running") return "Working. "+STAGES[stageIndex(t.stage)].n+".";
   if(t.status==="permission") return t.gate||"Ready for your approval. Nothing leaves until you say so.";
   if(t.status==="rejected") return "Stopped. Nothing went out.";
+  if(t.status==="blocked") return t.blockedReason||"I cannot do that from here.";
   return short((t.steps&&t.steps.done)||"Finished and recorded in the dashboard.",320);
 }
 function renderChat(){
@@ -728,7 +783,8 @@ function handleChat(text,ta){
   if(isLive()){
     callModel(chatSystem(),text,220).then(function(out){
       item.pending=false;
-      item.reply=(out||"").trim()||"I am here. Send me a task when you are ready.";
+      var sc=scrubNarration(out||"").text;
+      item.reply=sc||"I am here. What do you need?";
       save(); render();
     }).catch(function(e){
       item.pending=false;
@@ -744,6 +800,13 @@ function handleChat(text,ta){
 function doSubmit(text){
   var t={id:uid("t"),text:text,createdAt:Date.now(),status:"queued",stage:"research",log:[],steps:{},html:null,error:null,
     isBuild:isBuildRequest(text),external:isExternal(text)};
+  if(needsResearch(text)&&!hasSearchTool()){
+    t.status="blocked";
+    t.blockedReason="I cannot search the web from here, so I am not going to invent this. Two real routes: connect an MCP search tool in the MCP tab, or have it done outside the dashboard and paste the result back to me.";
+    pushLog(t,"Stopped before running: no web search is connected.");
+    S.tasks.push(t); save(); render(); toast("Stopped. No web search is connected.");
+    return;
+  }
   S.tasks.push(t);
   var ta=document.getElementById("composer"); if(ta) ta.value="";
   pushLog(t,"Queued.");
@@ -1100,7 +1163,7 @@ async function callModelTools(system,msgs,tools,maxTokens){
     });
     var body={systemInstruction:{parts:[{text:system}]},contents:contents,generationConfig:{temperature:0.7,maxOutputTokens:maxTokens||3000}};
     if(tools.length) body.tools=[{functionDeclarations:tools.map(function(t){return {name:t.name,description:t.description,parameters:t.parameters};})}];
-    var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    var r=await fetchRetry(function(){return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});});
     var j=await r.json().catch(function(){return {};});
     if(!r.ok) throw new Error(errMsg(j,r));
     var cand=(j.candidates||[])[0]||{};
@@ -1117,7 +1180,7 @@ async function callModelTools(system,msgs,tools,maxTokens){
     });
     var obody={model:model,max_tokens:maxTokens||3000,messages:[{role:"system",content:system}].concat(om)};
     if(tools.length) obody.tools=tools.map(function(t){return {type:"function",function:{name:t.name,description:t.description,parameters:t.parameters}};});
-    var r2=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify(obody)});
+    var r2=await fetchRetry(function(){return fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify(obody)});});
     var j2=await r2.json().catch(function(){return {};});
     if(!r2.ok) throw new Error(errMsg(j2,r2));
     var msg=(((j2.choices||[])[0]||{}).message)||{};
@@ -1131,7 +1194,7 @@ async function callModelTools(system,msgs,tools,maxTokens){
   });
   var abody={model:model,max_tokens:maxTokens||3000,system:system,messages:am};
   if(tools.length) abody.tools=tools.map(function(t){return {name:t.name,description:t.description,input_schema:t.parameters};});
-  var r3=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(abody)});
+  var r3=await fetchRetry(function(){return fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(abody)});});
   var j3=await r3.json().catch(function(){return {};});
   if(!r3.ok) throw new Error(errMsg(j3,r3));
   var blocks=(j3.content||[]);
@@ -1533,4 +1596,4 @@ render();
 })();
 </script>
 </body>
-  </html>
+     </html>
