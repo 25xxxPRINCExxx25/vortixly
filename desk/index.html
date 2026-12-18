@@ -643,7 +643,7 @@ function replyFor(t){
   if(t.status==="error") return "That run failed: "+t.error;
   if(t.status==="queued") return "Queued. I will start it in a moment.";
   if(t.status==="running") return "Working. "+STAGES[stageIndex(t.stage)].n+".";
-  if(t.status==="permission") return (t.gate||"Ready for your approval.")+" Nothing leaves until you say so.";
+  if(t.status==="permission") return t.gate||"Ready for your approval. Nothing leaves until you say so.";
   if(t.status==="rejected") return "Stopped. Nothing went out.";
   return short((t.steps&&t.steps.done)||"Finished and recorded in the dashboard.",320);
 }
@@ -1533,4 +1533,4 @@ render();
 })();
 </script>
 </body>
-      </html>
+  </html>
