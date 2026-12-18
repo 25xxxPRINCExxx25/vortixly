@@ -1162,10 +1162,17 @@ textarea.lc-in{min-height:88px;resize:none;line-height:1.5}
   --vx-red-soft:#ff8290;
 }
 html[data-theme="dark"]{
+  color-scheme:dark;
+  --brand-bg:#0d1014;--brand-surface:#11151a;--brand-text:#eef1f6;
+  --brand-muted:rgba(238,241,246,.78);--brand-sub:rgba(238,241,246,.86);
+  --brand-panel:#171c23;--brand-on-panel:#eef1f6;
+  --bg:var(--brand-bg);--paper:var(--brand-surface);
+  --ink:var(--brand-text);--mute:var(--brand-muted);--sub:var(--brand-sub);
   --vx-line:rgba(238,241,246,.16);
   --vx-line-soft:rgba(238,241,246,.10);
   --vx-card:#161b22;
 }
+html[data-theme="dark"] body{background:var(--brand-surface);color:var(--brand-text)}
 html{scroll-behavior:smooth}
 html,body{height:auto}
 body{-webkit-text-size-adjust:100%}
