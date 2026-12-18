@@ -319,12 +319,22 @@ function bannedNarration(s){
 function isExternal(s){
   return /\b(send|email|e-mail|message|dm|post|publish|share|deliver|reply|deploy|go live|push live|announce)\b/i.test(s||"");
 }
+function cap1(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
 function gateLine(t){
-  var who="the client";
-  var m=/\bto ([A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)?)/.exec(t.text||"");
-  if(m) who=m[1];
-  var what=short(t.text.replace(/\s+/g," ").trim(),110);
-  return "About to send: "+what+" to "+who+".";
+  var s=(t.text||"").replace(/\s+/g," ").trim();
+  var verbs="send|email|e-mail|message|dm|post|publish|share|deliver|reply|deploy|announce|launch";
+  var mVerb=new RegExp("^(please\\s+)?("+verbs+")\\b","i").exec(s);
+  var verb=mVerb?mVerb[2].toLowerCase():"send";
+  var rest=mVerb?s.slice(mVerb[0].length).trim():s;
+  var who=null,mWho=/\bto ([A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)?)/.exec(rest);
+  if(mWho){who=mWho[1];rest=rest.replace(mWho[0],"");}
+  var ch=null,mCh=/\b(whatsapp|linkedin|instagram|facebook|email|sms)\b/i.exec(rest);
+  if(mCh){ch=mCh[1];rest=rest.replace(mCh[0],"");}
+  rest=rest.replace(/\b(on|via|through)\s*$/i,"").replace(/\s+/g," ").replace(/^[,\.\s]+|[,\.\s]+$/g,"").trim();
+  var content=rest||"this";
+  if(who) return "About to "+verb+" "+content+" to "+who+(ch?" on "+cap1(ch):"")+".";
+  if(ch) return "About to "+verb+" "+content+" on "+cap1(ch)+".";
+  return "About to "+verb+" "+content+".";
 }
 function chatSystem(){
   return "You are the agent inside Vortixly Desk. The user has just typed something that is not a work request. "+
