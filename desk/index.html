@@ -212,6 +212,7 @@
       <button data-view="skills"><span class="n-dot"></span><span class="lbl-full">Skills</span><span class="lbl-short">Skills</span><span class="badge" id="nav-skills">0</span></button>
       <button data-view="msg"><span class="n-dot"></span><span class="lbl-full">Messaging</span><span class="lbl-short">Msg</span></button>
       <button data-view="rep"><span class="n-dot"></span><span class="lbl-full">Reports</span><span class="lbl-short">Rep</span></button>
+      <button data-view="mcp"><span class="n-dot"></span><span class="lbl-full">MCP server</span><span class="lbl-short">MCP</span></button>
       <button data-view="connect"><span class="n-dot"></span><span class="lbl-full">Connect agent</span><span class="lbl-short">Agent</span></button>
     </nav>
     <div class="side-foot">
@@ -253,6 +254,7 @@ var S={
   tasks:[], chat:[], skills:[], view:"chat", implTask:null,
   agent:{provider:"gemini",model:"",key:"",connected:false,name:"Desk agent",verifiedAt:null},
   chans:{linkedin:{connected:false,account:""},whatsapp:{connected:false,account:""}},
+  mcp:{url:"",token:"",connected:false,serverName:"",tools:[]},
   report:{period:"today",from:"",to:""}
 };
 
@@ -260,13 +262,13 @@ function uid(p){return p+"-"+Math.random().toString(36).slice(2,9);}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function clock(ts){var d=new Date(ts);return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0")+":"+d.getSeconds().toString().padStart(2,"0");}
 function day(ts){var d=new Date(ts);return d.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({tasks:S.tasks,chat:S.chat,skills:S.skills,agent:S.agent,chans:S.chans}));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({tasks:S.tasks,chat:S.chat,skills:S.skills,agent:S.agent,chans:S.chans,mcp:S.mcp}));}catch(e){}}
 function load(){
   try{
     var r=localStorage.getItem(KEY);
     if(r){
       var d=JSON.parse(r);
-      S.tasks=d.tasks||[]; S.chat=d.chat||[]; S.skills=d.skills||[]; S.agent=d.agent||S.agent; S.chans=d.chans||S.chans;
+      S.tasks=d.tasks||[]; S.chat=d.chat||[]; S.skills=d.skills||[]; S.agent=d.agent||S.agent; S.chans=d.chans||S.chans; S.mcp=d.mcp||S.mcp;
     }
   }catch(e){}
   if(!S.skills||!S.skills.length) S.skills=seedSkills();
@@ -286,6 +288,7 @@ function waiting(){return S.tasks.filter(function(t){return t.status==="permissi
 function isLive(){return !!(S.agent.connected&&S.agent.key);}
 function short(t,n){t=String(t||"");return t.length>n?t.slice(0,n-1)+"…":t;}
 function statusChip(t){
+  if(t.status==="rejected") return '<span class="chip" style="color:#FF8A7A;border-color:rgba(232,64,47,.45);background:rgba(232,64,47,.1)"><span class="pip" style="background:#FF8A7A"></span>Rejected</span>';
   if(t.status==="error") return '<span class="chip chip-perm" style="color:#FF8A7A;border-color:rgba(232,64,47,.4);background:rgba(232,64,47,.1)"><span class="pip"></span>Failed</span>';
   if(t.status==="running") return '<span class="chip chip-run"><span class="pip"></span>Running</span>';
   if(t.status==="queued") return '<span class="chip chip-queue"><span class="pip"></span>Queued</span>';
@@ -550,6 +553,7 @@ var TITLES={
   skills:["Skills","Written rules the agent reads before every task."],
   msg:["Messaging","LinkedIn and WhatsApp, once they are wired."],
   rep:["Reports","What actually ran, for the period you pick."],
+  mcp:["MCP server","Connect a remote MCP server and see the tools it exposes."],
   connect:["Connect agent","Your key, your model, your name on it."]
 };
 function nextLine(t){
@@ -583,6 +587,7 @@ function render(){
   else if(S.view==="skills") renderSkills();
   else if(S.view==="msg") renderMsg();
   else if(S.view==="rep") renderRep();
+  else if(S.view==="mcp") renderMcp();
   else renderConnect();
 }
 
@@ -591,6 +596,7 @@ function replyFor(t){
   if(t.status==="queued") return "Queued. I will start it in a moment.";
   if(t.status==="running") return "Working. "+STAGES[stageIndex(t.stage)].n+".";
   if(t.status==="permission") return (t.gate||"Ready for your approval.")+" Nothing leaves until you say so.";
+  if(t.status==="rejected") return "Stopped. Nothing went out.";
   return short((t.steps&&t.steps.done)||"Finished and recorded in the dashboard.",320);
 }
 function renderChat(){
@@ -610,7 +616,8 @@ function renderChat(){
     var t=it.task;
     return '<div class="msg user"><div class="who">You</div><div class="bubble">'+esc(t.text)+'</div></div>'+
       '<div class="msg agent"><div class="who">AI</div><div class="bubble">'+esc(replyFor(t))+
-      (t.status==="permission"?'<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and finish</button></div>':'')+
+      (t.status==="permission"?'<div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and finish</button><button class="btn btn-sm" data-reject="'+t.id+'">Reject</button></div>':'')+
+      (t.status==="rejected"?'<div style="margin-top:8px;font-size:12.4px;color:#FF8A7A">Rejected: '+esc(t.rejectReason||"no reason given")+'</div><div style="margin-top:8px"><button class="btn btn-sm" data-reopen="'+t.id+'">Reopen for approval</button></div>':'')+
       (t.html?'<div style="margin-top:10px"><button class="btn btn-sm" data-preview="'+t.id+'">Preview the page</button></div>':'')+
       '</div></div>';
   }).join("");
@@ -638,6 +645,12 @@ function renderChat(){
   });
   Array.prototype.forEach.call(v.querySelectorAll("[data-preview]"),function(b){
     b.addEventListener("click",function(){openPreview(taskOf(b.getAttribute("data-preview")));});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-reject]"),function(b){
+    b.addEventListener("click",function(){openReject(taskOf(b.getAttribute("data-reject")));});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-reopen]"),function(b){
+    b.addEventListener("click",function(){reopenTask(taskOf(b.getAttribute("data-reopen")));});
   });
   var f=document.getElementById("chat-feed"); if(f) f.scrollIntoView({block:"end"});
   function submit(){
@@ -700,8 +713,20 @@ function renderImpl(){
   var list=S.tasks.slice().reverse().map(function(x){
     return '<button data-pick="'+x.id+'" aria-current="'+(x.id===t.id)+'"><div class="t1">'+esc(short(x.text,42))+'</div><div class="t2">'+esc(nextLine(x))+'</div></button>';
   }).join("");
-  var steps=["research","read","work","implement","done"].filter(function(k){return t.steps&&t.steps[k];}).map(function(k){
-    return '<div class="card"><div class="label">'+STAGES[stageIndex(k)].n+'</div><div class="out">'+esc(t.steps[k])+'</div></div>';
+  var order=["research","read","work","implement","done"];
+  var have=order.filter(function(k){return t.steps&&t.steps[k];});
+  if(!S.implOpen||order.indexOf(S.implOpen)<0) S.implOpen=have.length?have[have.length-1]:null;
+  var steps=have.map(function(k){
+    var txt=t.steps[k]||"";
+    var first=(txt.split("\n").filter(function(x){return x.trim();})[0]||"").replace(/```\w*/g,"").trim();
+    var open=S.implOpen===k;
+    return '<div class="card" style="padding:0;overflow:hidden">'+
+      '<button data-acc="'+k+'" style="display:flex;width:100%;align-items:center;gap:12px;padding:14px 18px;text-align:left">'+
+      '<span style="font-family:var(--mono);font-size:11px;color:var(--muted-2);width:10px">'+(open?"-":"+")+'</span>'+
+      '<span style="font-size:13.4px;color:#E6E1D9;white-space:nowrap">'+STAGES[stageIndex(k)].n+'</span>'+
+      '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.2px;color:var(--muted-2);text-align:right">'+esc(short(first,110))+'</span></button>'+
+      (open?'<div style="padding:0 18px 16px"><div class="out">'+esc(txt)+'</div></div>':'')+
+      '</div>';
   }).join("")||'<div class="card"><div class="label">No output yet</div><div class="given">The agent has not produced anything for this task yet.</div></div>';
   var log=(t.log||[]).map(function(l){
     var cls=l.line.indexOf("[Ask for permission]")>-1?"l-perm":l.line.indexOf("Stopped")>-1?"l-perm":l.line.indexOf("Failed")>-1?"l-err":l.line.indexOf("[")>-1?"l-run":"l-done";
@@ -712,8 +737,10 @@ function renderImpl(){
       '<div class="card"><div class="label">What you gave it</div><div class="given">'+esc(t.text)+'</div>'+
       '<div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+statusChip(t)+'<span style="font-size:12px;color:var(--muted-2)">'+esc(nextLine(t))+'</span>'+
       (t.html?'<button class="btn btn-sm" data-preview="'+t.id+'">Preview the page</button>':'')+
-      (t.status==="permission"?'<button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and let it finish</button>':'')+
-      '</div>'+(t.error?'<div style="margin-top:10px;font-size:12.6px;color:#FF8A7A">'+esc(t.error)+'</div>':'')+'</div>'+
+      (t.status==="permission"?'<button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and let it finish</button><button class="btn btn-sm" data-reject="'+t.id+'">Reject</button>':'')+
+      (t.status==="rejected"?'<button class="btn btn-sm" data-reopen="'+t.id+'">Reopen for approval</button>':'')+
+      '</div>'+(t.error?'<div style="margin-top:10px;font-size:12.6px;color:#FF8A7A">'+esc(t.error)+'</div>':'')+
+      (t.status==="rejected"?'<div style="margin-top:10px;font-size:12.6px;color:#FF8A7A">Rejected: '+esc(t.rejectReason||"no reason given")+'</div>':'')+'</div>'+
       steps+
       '<div class="card"><div class="label">Step log</div><div class="log">'+log+'</div></div>'+
     '</div></div>';
@@ -725,6 +752,15 @@ function renderImpl(){
   });
   Array.prototype.forEach.call(v.querySelectorAll("[data-preview]"),function(b){
     b.addEventListener("click",function(){openPreview(taskOf(b.getAttribute("data-preview")));});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-acc]"),function(b){
+    b.addEventListener("click",function(){var k=b.getAttribute("data-acc");S.implOpen=(S.implOpen===k?null:k);render();});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-reject]"),function(b){
+    b.addEventListener("click",function(){openReject(taskOf(b.getAttribute("data-reject")));});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-reopen]"),function(b){
+    b.addEventListener("click",function(){reopenTask(taskOf(b.getAttribute("data-reopen")));});
   });
 }
 
@@ -747,7 +783,7 @@ function renderPipe(){
   v.innerHTML='<div class="pipe">'+cols+'</div>'+
     '<div class="pipe-foot">A task stops at Ask for permission. It does not move to Done until you approve it.</div>'+
     (waiting().length?'<div style="margin-top:16px">'+waiting().map(function(t){
-      return '<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><div style="min-width:0"><div style="font-size:14px;color:#E6E1D9">'+esc(short(t.text,110))+'</div><div style="font-size:12px;color:var(--muted-2);margin-top:3px">Waiting for your approval to finish.</div></div><div style="flex:1"></div><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve</button></div>';
+      return '<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><div style="min-width:0"><div style="font-size:14px;color:#E6E1D9">'+esc(short(t.text,110))+'</div><div style="font-size:12px;color:var(--muted-2);margin-top:3px">Waiting for your approval to finish.</div></div><div style="flex:1"></div><button class="btn btn-sm" data-reject="'+t.id+'">Reject</button><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve</button></div>';
     }).join("")+'</div>':'')+
     (errs.length?'<div class="panel" style="margin-top:16px"><div class="panel-head"><span class="t">Failed runs</span></div>'+errs.map(function(t){
       return '<div class="qrow" data-open="'+t.id+'"><div><div class="txt">'+esc(short(t.text,80))+'</div><div class="next" style="color:#FF8A7A">'+esc(short(t.error||"Failed",90))+'</div></div></div>';
@@ -757,6 +793,9 @@ function renderPipe(){
   });
   Array.prototype.forEach.call(v.querySelectorAll("[data-open]"),function(el){
     el.addEventListener("click",function(){S.implTask=el.getAttribute("data-open");S.view="impl";render();});
+  });
+  Array.prototype.forEach.call(v.querySelectorAll("[data-reject]"),function(b){
+    b.addEventListener("click",function(){openReject(taskOf(b.getAttribute("data-reject")));});
   });
 }
 /* ---------- skills ---------- */
@@ -964,6 +1003,120 @@ function downloadFile(name,content,mime){
 /* ---------- modal helpers ---------- */
 function showModal(){document.getElementById("modal-wrap").classList.add("on");}
 function closeModal(){document.getElementById("modal-wrap").classList.remove("on");}
+/* ---------- reject ---------- */
+function openReject(t){
+  var m=document.getElementById("modal"); m.className="modal";
+  m.innerHTML='<div class="mh"><div class="mt">Reject this?</div><div class="ms">The task stops here and nothing goes out. It cannot be approved later unless you reopen it yourself.</div></div>'+
+    '<div class="mb"><div class="field"><div class="lab">Reason</div><textarea id="r-reason" placeholder="Why are you rejecting it? One line is enough."></textarea></div></div>'+
+    '<div class="mf"><div class="spacer"></div><button class="btn btn-ghost" id="r-cancel">Cancel</button><button class="btn btn-primary" id="r-ok" style="background:#7a1d14;border-color:#7a1d14">Reject it</button></div>';
+  showModal();
+  setTimeout(function(){var el=document.getElementById("r-reason");if(el)el.focus();},30);
+  document.getElementById("r-cancel").addEventListener("click",closeModal);
+  document.getElementById("r-ok").addEventListener("click",function(){
+    var why=(document.getElementById("r-reason").value||"").trim()||"No reason given.";
+    t.status="rejected"; t.rejectReason=why; t.rejectedAt=Date.now(); t.gate=null;
+    pushLog(t,"Rejected by you: "+why+" Nothing was sent.");
+    save(); closeModal(); render(); pump(); toast("Rejected. Nothing went out.");
+  });
+}
+function reopenTask(t){
+  if(t.status!=="rejected") return;
+  t.status="permission"; t.gate=t.gate||gateLine(t);
+  pushLog(t,"Reopened for approval by you at "+clock(Date.now())+".");
+  save(); render(); toast("Reopened. It is waiting on your approval again.");
+}
+
+/* ---------- mcp ---------- */
+async function mcpPost(url,token,payload,sessionId){
+  var headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream"};
+  if(token) headers["Authorization"]="Bearer "+token;
+  if(sessionId) headers["Mcp-Session-Id"]=sessionId;
+  var r=await fetch(url,{method:"POST",headers:headers,body:JSON.stringify(payload)});
+  var sid=r.headers.get("mcp-session-id")||sessionId||"";
+  var ct=(r.headers.get("content-type")||"").toLowerCase();
+  var text=await r.text();
+  var data=null;
+  if(ct.indexOf("text/event-stream")>-1){
+    var lines=text.split(/\r?\n/).filter(function(l){return l.indexOf("data:")===0;});
+    for(var i=0;i<lines.length;i++){
+      try{ var j=JSON.parse(lines[i].slice(5).trim()); if(j&&(j.result||j.error)){ data=j; break; } }catch(e){}
+    }
+  }else if(text){
+    try{ data=JSON.parse(text); }catch(e){ data=null; }
+  }
+  if(!r.ok){
+    var msg="HTTP "+r.status;
+    if(data&&data.error&&data.error.message) msg+=": "+data.error.message;
+    else if(text) msg+=": "+text.slice(0,160);
+    throw new Error(msg);
+  }
+  if(payload.id!==undefined&&!data) throw new Error("The server answered with something that is not JSON-RPC.");
+  if(data&&data.error) throw new Error(data.error.message||"The server returned an error.");
+  return {data:data,sessionId:sid};
+}
+async function mcpConnect(){
+  var url=(document.getElementById("mcp-url").value||"").trim();
+  var token=(document.getElementById("mcp-token").value||"").trim();
+  var msg=document.getElementById("mcp-msg");
+  if(!url){ msg.textContent="Paste the server URL first."; msg.style.color="#FF8A7A"; return; }
+  var btn=document.getElementById("mcp-connect"); btn.disabled=true; btn.textContent="Connecting...";
+  msg.style.color="var(--muted-2)"; msg.textContent="Sending initialize, then asking for the tool list.";
+  try{
+    var init=await mcpPost(url,token,{jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"vortixly-desk",version:"1.0"}}},null);
+    var sid=init.sessionId;
+    try{ await mcpPost(url,token,{jsonrpc:"2.0",method:"notifications/initialized"},sid); }catch(e){}
+    var list=await mcpPost(url,token,{jsonrpc:"2.0",id:2,method:"tools/list",params:{}},sid);
+    var tools=((list.data&&list.data.result&&list.data.result.tools)||[]).map(function(t){
+      return {name:t.name||"unnamed",description:(t.description||"").slice(0,240)};
+    });
+    var srv=(init.data&&init.data.result&&init.data.result.serverInfo&&init.data.result.serverInfo.name)||"MCP server";
+    S.mcp={url:url,token:token,connected:true,serverName:srv,tools:tools};
+    save(); render(); toast("Connected. "+tools.length+" tools listed.");
+  }catch(e){
+    btn.disabled=false; btn.textContent="Connect";
+    msg.textContent=e.message||String(e);
+    msg.style.color="#FF8A7A";
+  }
+}
+function renderMcp(){
+  var v=document.getElementById("view"),m=S.mcp||{};
+  if(m.connected){
+    var tools=(m.tools||[]).map(function(t){
+      return '<div class="kv"><span class="k" style="font-family:var(--mono);font-size:12px">'+esc(t.name)+'</span><span>'+esc(t.description||"No description given by the server.")+'</span></div>';
+    }).join("")||'<div class="none" style="font-size:12.6px;color:var(--muted-2)">The server answered but listed no tools.</div>';
+    v.innerHTML='<div class="card"><div class="label">Connected server</div>'+
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><span class="pip on"></span><div><div style="font-size:16px;font-weight:600">'+esc(m.serverName)+'</div><div style="font-size:12.4px;color:var(--muted-2);word-break:break-all">'+esc(m.url)+'</div></div><div style="flex:1"></div><span class="chip chip-done"><span class="pip"></span>Connected</span></div>'+
+      '<div class="kv"><span class="k">Tools</span><span>'+(m.tools||[]).length+' listed</span></div>'+
+      '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn btn-sm" id="mcp-refresh">Refresh tools</button><button class="btn btn-sm btn-ghost" id="mcp-off">Disconnect</button></div>'+
+      '<div id="mcp-msg" style="margin-top:10px;font-size:12.4px;color:var(--muted-2)"></div></div>'+
+      '<div class="card"><div class="label">Tools this server exposes</div>'+tools+'</div>';
+    document.getElementById("mcp-off").addEventListener("click",function(){
+      S.mcp={url:"",token:"",connected:false,serverName:"",tools:[]};save();render();toast("Disconnected.");
+    });
+    document.getElementById("mcp-refresh").addEventListener("click",async function(){
+      var el=document.getElementById("mcp-msg"); el.textContent="Asking again..."; el.style.color="var(--muted-2)";
+      try{
+        var init=await mcpPost(m.url,m.token,{jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"vortixly-desk",version:"1.0"}}},null);
+        try{ await mcpPost(m.url,m.token,{jsonrpc:"2.0",method:"notifications/initialized"},init.sessionId); }catch(e){}
+        var list=await mcpPost(m.url,m.token,{jsonrpc:"2.0",id:2,method:"tools/list",params:{}},init.sessionId);
+        S.mcp.tools=((list.data&&list.data.result&&list.data.result.tools)||[]).map(function(t){return {name:t.name,description:(t.description||"").slice(0,240)};});
+        save(); render(); toast("Tool list refreshed.");
+      }catch(e){ el.textContent=e.message; el.style.color="#FF8A7A"; }
+    });
+    return;
+  }
+  v.innerHTML='<div class="card"><div class="label">Connect a remote MCP server</div>'+
+    '<div class="given" style="margin-bottom:16px">Paste the URL of a server that speaks MCP over streamable HTTP. The app sends initialize, then asks for the tool list and shows you what came back.</div>'+
+    '<div class="field"><div class="lab">Server URL</div><input id="mcp-url" placeholder="https://your-server.example.com/mcp" value="'+esc(m.url||"")+'"></div>'+
+    '<div class="field"><div class="lab">Token (optional)</div><input id="mcp-token" type="password" placeholder="Only if the server asks for one"><div class="note">Sent as a bearer token to that server only. Stored in this browser.</div></div>'+
+    '<div style="display:flex;align-items:center;gap:12px"><button class="btn btn-primary" id="mcp-connect">Connect</button><span id="mcp-msg" style="font-size:12.4px;color:var(--muted-2)"></span></div></div>'+
+    '<div class="card"><div class="label">What works and what does not</div><ul class="plan">'+
+    '<li><span class="k">1</span><span>Remote servers over HTTP work, if the server allows calls from a browser. If it refuses, its own error is shown here rather than a green tick.</span></li>'+
+    '<li><span class="k">2</span><span>Local MCP servers that run as a command on your machine, such as a coding tool installed on your laptop, cannot be reached from a browser page. They need a small local bridge.</span></li>'+
+    '<li><span class="k">3</span><span>The token stays in this browser and is sent only to the URL you typed.</span></li>'+
+    '</ul></div>';
+  document.getElementById("mcp-connect").addEventListener("click",mcpConnect);
+}
 /* ---------- reports ---------- */
 function startOfDay(d){var x=new Date(d);x.setHours(0,0,0,0);return x.getTime();}
 function reportRange(){
@@ -1188,4 +1341,4 @@ render();
 })();
 </script>
 </body>
-  </html>
+        </html>
