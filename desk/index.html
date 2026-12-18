@@ -356,7 +356,7 @@
       var shown=S.tasks.slice(-6);
       shown.forEach(function(t){
         feed+='<div class="msg user"><div class="who">You</div><div class="bubble">'+esc(t.text)+'</div></div>';
-        var reply = t.status==="done" ? "Done. "+short(t.text,60)+" is finished and recorded. The full step log is in Implementation."
+        var reply = t.status==="done" ? "Done. That one is finished and recorded, and the full step log is in Implementation."
           : t.status==="permission" ? "I am at the permission step on this one. Nothing goes out until you approve it."
           : t.status==="queued" ? "Queued. I will start as soon as a slot is free."
           : "On it. Currently at "+STAGES[stageIndex(t.stage)].n.toLowerCase()+", next step is "+STAGES[Math.min(stageIndex(t.stage)+1,STAGES.length-1)].n.toLowerCase()+".";
