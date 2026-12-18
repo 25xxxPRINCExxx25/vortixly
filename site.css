@@ -1546,3 +1546,20 @@ html[data-theme="dark"] .vxph h1 .acc,html[data-theme="dark"] .vxsec__head h2 .a
 .vxvid__empty p:last-child{margin-bottom:0}
 .vxvid__empty b{color:var(--ink);font-weight:600}
 .vxvid__empty a{color:var(--brand-cta);text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- mobile: header and hero ---------- */
+.vxhero{min-height:560px;min-height:clamp(520px,88svh,820px)}
+.vxhero__v{background:#0b0e12}
+@media (max-width:820px){
+  .vxh__cta{display:none}
+  .vxh__burger{margin-left:auto}
+  .vxh__in{gap:10px}
+  .vxh__drawer .vxh__drawer-cta{display:flex;align-items:center;justify-content:center;gap:8px;
+    margin-top:16px;height:46px;padding:0 20px;border:0;border-radius:999px;
+    background:var(--brand-cta);color:#fff;font-size:15px;font-weight:600;text-decoration:none}
+  .vxh__drawer .vxh__drawer-cta:hover{background:var(--brand-cta-hover)}
+  .vxh--bare .vxh__cta{display:inline-flex;height:34px;padding:0 14px;font-size:13px}
+}
+@media (max-width:640px){
+  .vxhero{min-height:540px;min-height:clamp(470px,80svh,640px)}
+}

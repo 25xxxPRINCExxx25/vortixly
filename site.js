@@ -356,9 +356,26 @@
     for (var k = 0; k < els.length; k++) io.observe(els[k]);
   }
 
+  /* ---------- 9b. hero: show the poster if the video cannot play ---------- */
+  function wireHero() {
+    var hero = document.querySelector(".vxhero");
+    if (!hero) return;
+    var v = hero.querySelector(".vxhero__v");
+    function paint() {
+      var p = v && v.getAttribute("poster");
+      if (p) hero.style.backgroundImage = 'url("' + p + '")';
+    }
+    paint();
+    if (!v) return;
+    v.addEventListener("error", function () { v.style.display = "none"; paint(); });
+    v.addEventListener("stalled", paint);
+    if (v.readyState === 0) paint();
+  }
+
   function init() {
     applyCopy();
     applyAttrs();
+    wireHero();
     applyNav();
     applyFooterLinks();
     applyContact();
