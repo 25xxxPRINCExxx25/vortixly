@@ -252,7 +252,7 @@ var PROVIDERS={
 };
 var S={
   tasks:[], chat:[], skills:[], view:"chat", implTask:null,
-  agent:{provider:"gemini",model:"",key:"",connected:false,name:"Desk agent",verifiedAt:null,mcpUrl:""},
+  agent:{provider:"gemini",model:"",key:"",connected:false,name:"",verifiedAt:null,mcpUrl:""},
   chans:{linkedin:{connected:false,account:""},whatsapp:{connected:false,account:""}},
   mcp:{url:"",token:"",connected:false,serverName:"",tools:[]},
   report:{period:"today",from:"",to:""}
@@ -344,9 +344,12 @@ function scrubFor(text,stage,t){
   var r=scrubNarration(text);
   if(r.changed&&CURRENT) pushLog(CURRENT,"Removed a line that claimed finished work.");
   if(!r.text){
-    if(stage==="work") return t&&t.html?"The page is in this task.":"The draft is in this task.";
-    if(stage==="done") return "Recorded in the dashboard.";
+    if(stage==="work") return t&&t.html?"The page is in this task. Open Preview to see it.":"The draft is in this task.";
+    if(stage==="done") return t&&t.html?"The page is in this task. Preview it, or download the html to keep a copy.":"The draft is in this task. Open Implementation to read it.";
     return "Nothing to show from this step.";
+  }
+  if(stage==="done"&&r.text.replace(/[^a-z]/gi,"").length<20){
+    return t&&t.html?"The page is in this task. Preview it, or download the html to keep a copy.":"The draft is in this task. Open Implementation to read it.";
   }
   return r.text;
 }
@@ -358,7 +361,7 @@ function hasSearchTool(){
   return (S.mcp.tools||[]).some(function(t){return /search|web|browse|fetch|lookup|serp|google/i.test(t.name||"");});
 }
 async function fetchRetry(doFetch){
-  var delays=[0,2000,5000,10000];
+  var delays=[0,2000,5000,10000,20000,30000];
   for(var i=0;i<delays.length;i++){
     if(delays[i]>0){
       toastOnce("Model is rate limited, retrying");
@@ -701,7 +704,11 @@ function replyFor(t){
   if(t.status==="permission") return t.gate||"Ready for your approval. Nothing leaves until you say so.";
   if(t.status==="rejected") return "Stopped. Nothing went out.";
   if(t.status==="blocked") return t.blockedReason||"I cannot do that from here.";
-  return short((t.steps&&t.steps.done)||"Finished and recorded in the dashboard.",320);
+  if(t.html) return "The page is in this task. Open Preview to see it, or Download .html to keep a copy.";
+  var d=short((t.steps&&t.steps.done)||"",300);
+  if(d&&d.replace(/[^a-z]/gi,"").length>20) return d;
+  var w=short((t.steps&&t.steps.work)||"",300);
+  return w?("The draft is in this task:\n"+w):"The work is in this task. Open Implementation to read it.";
 }
 function renderChat(){
   var v=document.getElementById("view");
@@ -1056,7 +1063,7 @@ function renderConnect(){
   }).join("");
   v.innerHTML='<div class="card"><div class="label">Connect your agent</div>'+
     '<div class="given" style="margin-bottom:16px">Paste a key from the model you already pay for. The dashboard calls that model directly from this browser. Nothing passes through a server of ours, because there is no server.</div>'+
-    '<div class="field"><div class="lab">Name on the interface</div><input id="c-name" value="'+esc(a.name||"")+'" placeholder="What should we call it?"></div>'+
+    '<div class="field"><div class="lab">Name on the interface</div><input id="c-name" value="" placeholder="Aria" autocomplete="off"></div>'+
     '<div class="grid2" style="gap:13px"><div class="field"><div class="lab">Provider</div><select id="c-provider">'+opts+'</select></div>'+
     '<div class="field"><div class="lab">Model</div><input id="c-model" value="'+esc(a.model||PROVIDERS[a.provider].model)+'" placeholder="Model name"></div></div>'+
     '<div class="field" id="c-mcp-wrap" style="display:'+(a.provider==="anthropic"?"block":"none")+'"><div class="lab">MCP server (optional)</div><input id="c-mcp" placeholder="https://your-mcp-server.example.com/mcp" value="'+esc(a.mcpUrl||"")+'"><div class="note">Handed to Claude as a remote MCP server so it uses it on its own side. Leave it empty and Claude works as a plain model.</div></div>'+
@@ -1075,7 +1082,8 @@ function renderConnect(){
     document.getElementById("c-mcp-wrap").style.display=(p==="anthropic")?"block":"none";
   });
   document.getElementById("c-connect").addEventListener("click",async function(){
-    var name=document.getElementById("c-name").value.trim()||"Desk agent";
+    var nameEl2=document.getElementById("c-name");
+    var name=nameEl2.value.trim()||"Aria";
     var provider=document.getElementById("c-provider").value;
     var model=document.getElementById("c-model").value.trim()||PROVIDERS[provider].model;
     var key=document.getElementById("c-key").value.trim();
@@ -1604,4 +1612,4 @@ render();
 })();
 </script>
 </body>
-  </html>
+         </html>
