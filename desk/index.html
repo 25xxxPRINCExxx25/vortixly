@@ -1074,7 +1074,11 @@ async function mcpConnect(){
     save(); render(); toast("Connected. "+tools.length+" tools listed.");
   }catch(e){
     btn.disabled=false; btn.textContent="Connect";
-    msg.textContent=e.message||String(e);
+    var em=(e&&e.message)?e.message:String(e);
+    if(/Failed to fetch|NetworkError|Load failed|Network request failed/i.test(em)){
+      em="The browser could not reach that server. That usually means it does not allow calls from a browser page (CORS), or the URL is wrong. A server that runs as a command on your own machine cannot be reached from here at all.";
+    }
+    msg.textContent=em;
     msg.style.color="#FF8A7A";
   }
 }
@@ -1341,4 +1345,4 @@ render();
 })();
 </script>
 </body>
-        </html>
+  </html>
