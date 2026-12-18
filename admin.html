@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Site admin — Vortixly</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213d'/%3E%3Cpath d='M8 10l8 13 8-13' fill='none' stroke='%23e63946' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>(function(){var t=null;try{t=localStorage.getItem("vx-theme")}catch(e){}if(!t)t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);})();</script>
+<script src="content.js"></script>
+<script src="map.js"></script>
+<script src="admin/auth.js"></script>
+</head>
+<body>
+<header class="vxh">
+  <div class="vxh__in">
+    <a class="vxh__logo" href="index.html" aria-label="Vortixly home"><span class="vx-wm"><span class="vx-wm__ink">Vort</span><span class="vx-wm__red">ixly</span></span></a>
+    <nav class="vxh__nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="work.html">Work</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <a class="vxh__cta" href="index.html">View site
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="main" class="adm">
+  <div class="adm__in">
+
+    <div class="adm__head">
+      <div>
+        <h1>Site admin</h1>
+        <p>Every word, link, image, section order and service on vortixly.com. Edits are saved to <code>content.js</code>, the one file every page reads.</p>
+      </div>
+      <p class="adm__state" id="admState">Loading…</p>
+    </div>
+
+    <div id="admGate" class="adm__login" hidden>
+      <h1>Locked</h1>
+      <p>Enter the admin password from <code>admin/config.php</code>. It stays in this browser tab only.</p>
+      <div class="adm__field">
+        <label for="admPass">Password</label>
+        <input id="admPass" type="password" autocomplete="current-password">
+      </div>
+      <div class="adm__actions">
+        <button class="adm__btn adm__btn--red" id="admLogin" type="button">Unlock</button>
+      </div>
+      <div class="adm__log" id="admLoginLog"></div>
+    </div>
+
+    <div id="admApp" hidden>
+      <div class="adm__env" id="admEnv"></div>
+
+      <div class="adm__grid">
+        <div class="adm__tabs" role="tablist" aria-label="Admin sections">
+          <button class="adm__tab" role="tab" aria-selected="true" data-tab="site">Site &amp; contact</button>
+          <button class="adm__tab" role="tab" aria-selected="false" data-tab="home">Homepage order</button>
+          <button class="adm__tab" role="tab" aria-selected="false" data-tab="services">Services</button>
+          <button class="adm__tab" role="tab" aria-selected="false" data-tab="videos">Video gallery</button>
+          <button class="adm__tab" role="tab" aria-selected="false" data-tab="content">Page text</button>
+          <button class="adm__tab" role="tab" aria-selected="false" data-tab="links">Links &amp; images</button>
+          <button class="adm__tab" role="tab" aria-selected="false" data-tab="publish">Save &amp; publish</button>
+        </div>
+
+        <div>
+          <!-- SITE -->
+          <section class="adm__panel is-on" id="panel-site" role="tabpanel">
+            <div class="adm__card">
+              <h2>Contact details</h2>
+              <p class="hint">Used in the header, the footer, the contact page and the enquiry form. Leave the email empty and the site hides every email link rather than showing a dead address.</p>
+              <div class="adm__two">
+                <div class="adm__field"><label for="s-email">Business email</label><input id="s-email" data-site="email" type="email" placeholder="hello@yourdomain.com"></div>
+                <div class="adm__field"><label for="s-phone">Phone, as shown</label><input id="s-phone" data-site="phone"></div>
+                <div class="adm__field"><label for="s-wa">WhatsApp number (digits only)</label><input id="s-wa" data-site="whatsapp" placeholder="919519612921"></div>
+                <div class="adm__field"><label for="s-hours">Opening hours</label><input id="s-hours" data-site="hours"></div>
+                <div class="adm__field"><label for="s-loc">Location</label><input id="s-loc" data-site="location"></div>
+              </div>
+            </div>
+            <div class="adm__card">
+              <h2>Where enquiries go</h2>
+              <p class="hint">The form on the homepage and the contact page sends to one of three places. Pick one and fill only what it needs.</p>
+              <div class="adm__field">
+                <label for="s-mode">Delivery method</label>
+                <select id="s-mode" data-site="formMode">
+                  <option value="whatsapp">WhatsApp (opens WhatsApp with the message ready)</option>
+                  <option value="endpoint">Form endpoint (POSTs to a URL, e.g. Formspree, Web3Forms)</option>
+                  <option value="email">Email (opens the visitor's mail app addressed to you)</option>
+                </select>
+              </div>
+              <div class="adm__two">
+                <div class="adm__field"><label for="s-endpoint">Form endpoint URL</label><input id="s-endpoint" data-site="formEndpoint" placeholder="https://formspree.io/f/xxxxxxx"></div>
+                <div class="adm__field"><label for="s-formemail">Destination email for requests</label><input id="s-formemail" data-site="formEmail" placeholder="leads@yourdomain.com"></div>
+              </div>
+              <p class="hint" id="admFormHint"></p>
+            </div>
+          </section>
+
+          <!-- HOME -->
+          <section class="adm__panel" id="panel-home" role="tabpanel">
+            <div class="adm__card">
+              <h2>Homepage section order</h2>
+              <p class="hint">Move a section with the arrows. Hidden sections stay in the file but do not show. The hero and the footer are fixed and always stay in place.</p>
+              <div id="admSections"></div>
+            </div>
+          </section>
+
+          <!-- SERVICES -->
+          <section class="adm__panel" id="panel-services" role="tabpanel">
+            <div class="adm__card">
+              <h2>Services</h2>
+              <p class="hint">This list drives the service books inside the 3D section on the homepage and the service cards on the services page. Order here is the order shown there. Each service has its own page; the page address is built from the slug.</p>
+              <div id="admServices"></div>
+              <div class="adm__actions">
+                <button class="adm__btn" type="button" id="admAddService">+ Add a service</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIDEOS -->
+          <section class="adm__panel" id="panel-videos" role="tabpanel">
+            <div class="adm__card">
+              <h2>Video gallery</h2>
+              <p class="hint">These are the videos on the 2D Videos &amp; Animation page. Each one has a title, a file path or full URL, and a poster image. Order here is the order on the page. Hiding a video keeps it in the list but takes it off the site.</p>
+              <div id="admVideos"></div>
+              <div class="adm__actions">
+                <button class="adm__btn" type="button" id="admAddVideo">+ Add a video</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- CONTENT -->
+          <section class="adm__panel" id="panel-content" role="tabpanel">
+            <div class="adm__card">
+              <h2>Every text on the site</h2>
+              <p class="hint">Pick a page, then edit any line. The small grey code under each field is its key in content.js; it is there so nothing gets lost. Items marked HTML contain a little markup (bold, italic, links) and are edited as raw HTML.</p>
+              <div class="adm__two" style="margin-bottom:12px">
+                <div class="adm__field" style="margin:0">
+                  <label for="admPage">Page</label>
+                  <select id="admPage"></select>
+                </div>
+                <div class="adm__field" style="margin:0">
+                  <label for="admSearch">Search this page</label>
+                  <input id="admSearch" placeholder="Type a word to filter">
+                </div>
+              </div>
+              <p class="adm__count" id="admCount"></p>
+              <div id="admItems"></div>
+            </div>
+          </section>
+
+          <!-- LINKS -->
+          <section class="adm__panel" id="panel-links" role="tabpanel">
+            <div class="adm__card">
+              <h2>Links and images</h2>
+              <p class="hint">Every button link, page link, image and video source on the site. Paths are relative to the site folder (<code>assets/…</code>) or a full <code>https://</code> address.</p>
+              <div class="adm__two" style="margin-bottom:12px">
+                <div class="adm__field" style="margin:0">
+                  <label for="admLinkPage">Page</label>
+                  <select id="admLinkPage"></select>
+                </div>
+                <div class="adm__field" style="margin:0">
+                  <label for="admLinkSearch">Search</label>
+                  <input id="admLinkSearch" placeholder="Type a word to filter">
+                </div>
+              </div>
+              <p class="adm__count" id="admLinkCount"></p>
+              <div id="admLinkItems"></div>
+            </div>
+          </section>
+
+          <!-- PUBLISH -->
+          <section class="adm__panel" id="panel-publish" role="tabpanel">
+            <div class="adm__card">
+              <h2>Save</h2>
+              <p class="hint" id="admSaveHint"></p>
+              <div class="adm__actions">
+                <button class="adm__btn adm__btn--red" type="button" id="admSave">Save changes</button>
+                <button class="adm__btn" type="button" id="admDownload">Download content.js</button>
+                <button class="adm__btn" type="button" id="admRevert">Discard my changes</button>
+              </div>
+              <div class="adm__log" id="admLog"></div>
+            </div>
+            <div class="adm__card">
+              <h2>What this panel can and cannot do</h2>
+              <div class="adm__field">
+                <p class="hint" style="margin:0" id="admLimits"></p>
+              </div>
+            </div>
+            <div class="adm__card">
+              <h2>Admin password</h2>
+              <p class="hint">The password lives in <code>admin/config.php</code> as a hash, never in this page. To change it, open <a href="admin/set-password.php">admin/set-password.php</a> on the live site and enter the current password.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer" id="contact" aria-label="Vortixly footer">
+  <div class="footer__content">
+    <div class="brand">
+      <a class="brand__logo" href="index.html"><span class="vx-wm"><span class="vx-wm__ink">Vort</span><span class="vx-wm__red">ixly</span></span></a>
+      <p class="brand__text">This page edits the site content. It is not linked from the public pages; keep its address to yourself and keep the password out of chat.</p>
+      <p class="brand__copy">&copy; 2026 Vortixly</p>
+    </div>
+  </div>
+</footer>
+<button class="vx-theme" type="button" aria-pressed="false" aria-label="Switch to dark theme">
+  <svg class="vx-theme__icon vx-theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="2.4"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
+  <svg class="vx-theme__icon vx-theme__moon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="0.9"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="0.9"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
+</button>
+<script src="admin.js" defer></script>
+</body>
+</html>

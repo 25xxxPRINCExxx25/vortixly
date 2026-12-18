@@ -1,0 +1,1 @@
+window.VX_ADMIN_HASH = {salt:"0873c95c17fe289820c7838563e0cedd",iter:150000,hash:"02197c411419936671b741794807a5675cdb39d0754e796d44011e7fd0639c10",default_password:false};
