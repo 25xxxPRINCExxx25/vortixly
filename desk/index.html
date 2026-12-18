@@ -556,7 +556,7 @@ function render(){
   document.getElementById("nav-skills").textContent=(S.skills||[]).filter(function(s){return s.on;}).length;
   document.getElementById("side-pip").className="pip"+(isLive()?" on":"");
   document.getElementById("side-agent").textContent=isLive()?S.agent.name:"No key connected";
-  document.getElementById("side-note").textContent=isLive()?("Live on "+(S.agent.model||PROVIDERS[S.agent.provider].model)):"Connect a key to run the agent live.";
+  document.getElementById("side-note").textContent=isLive()?"Live and taking work.":"Connect a key to run the agent live.";
   document.getElementById("mode-chip").innerHTML=isLive()
     ? '<span class="chip chip-live"><span class="pip" style="background:#fff"></span>Live</span>'
     : '<span class="chip chip-demo"><span class="pip"></span>Demo mode, no key connected</span>';
