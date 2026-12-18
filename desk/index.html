@@ -40,6 +40,7 @@
   .nav .n-dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45;flex:0 0 auto}
   .nav button[aria-current="true"] .n-dot{background:var(--red);opacity:1}
   .nav .badge{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted-2);border:1px solid var(--line);border-radius:20px;padding:1px 6px}
+  .lbl-short{display:none}
   .side-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line-soft)}
   .agent-state{display:flex;align-items:center;gap:9px;font-size:12.4px;color:var(--muted)}
   .pip{width:6px;height:6px;border-radius:50%;background:var(--muted-2);flex:0 0 auto}
@@ -124,7 +125,7 @@
 
   /* pipeline */
   .pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
-  .stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 11px;min-height:220px}
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 11px;min-height:170px}
   .stage.now{border-color:rgba(232,64,47,.35)}
   .stage-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
   .stage-name{font-size:10.6px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:600;line-height:1.3}
@@ -160,6 +161,36 @@
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .toast .pip{background:var(--green)}
   @media (max-width:1150px){ .cols{grid-template-columns:1fr} .pipe{grid-template-columns:repeat(3,1fr)} .grid2{grid-template-columns:1fr} }
+  @media (max-width:760px){
+    .app{flex-direction:column;height:auto;min-height:100vh}
+    .side{width:100%;flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:25;background:#0C0C0E;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .brand{padding:0 10px 0 2px;flex:0 0 auto}
+    .brand .sub{display:none}
+    .brand .mark{font-size:11.4px;letter-spacing:.14em}
+    .nav{flex-direction:row;gap:3px}
+    .nav button{padding:7px 10px;font-size:12.4px;white-space:nowrap}
+    .nav .badge{display:none}
+    .nav .n-dot{display:none}
+    .nav button{padding:6px 8px;font-size:11.8px}
+    .nav{gap:2px}
+    .lbl-full{display:none}
+    .lbl-short{display:inline}
+    .side-foot{display:none}
+    .main{height:auto;min-height:0}
+    .top{padding:12px 14px;min-height:0}
+    .top h1{font-size:15.5px}
+    .top .sub{font-size:12px}
+    .body{padding:14px 12px 110px}
+    .pipe{grid-template-columns:repeat(2,1fr)}
+    .cols{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+    .msg{max-width:100%}
+    .card{padding:14px 15px}
+    .panel-head{padding:12px 13px}
+    .qrow{padding:11px 13px}
+    .composer{position:sticky;bottom:10px;background:var(--panel)}
+    .stage{min-height:120px}
+  }
 </style>
 </head>
 <body>
@@ -168,14 +199,15 @@
     <div class="brand"><span><span class="dot"></span><span class="mark">Vortixly</span></span><span class="sub">Desk</span></div>
     <nav class="nav" id="nav">
       <button data-view="chat" aria-current="true"><span class="n-dot"></span>Chat<span class="badge" id="nav-running">0</span></button>
-      <button data-view="impl"><span class="n-dot"></span>Implementation</button>
+      <button data-view="impl"><span class="n-dot"></span><span class="lbl-full">Implementation</span><span class="lbl-short">Impl</span></button>
       <button data-view="pipe"><span class="n-dot"></span>Pipeline<span class="badge" id="nav-perm">0</span></button>
-      <button data-view="msg"><span class="n-dot"></span>Messaging</button>
-      <button data-view="connect"><span class="n-dot"></span>Connect agent</button>
+      <button data-view="msg"><span class="n-dot"></span><span class="lbl-full">Messaging</span><span class="lbl-short">Msg</span></button>
+      <button data-view="connect"><span class="n-dot"></span><span class="lbl-full">Connect agent</span><span class="lbl-short">Agent</span></button>
     </nav>
     <div class="side-foot">
       <div class="agent-state"><span class="pip" id="side-pip"></span><span id="side-agent">No agent connected</span></div>
       <div class="tiny" id="side-note">Connect an agent to start giving it work.</div>
+      <button class="btn btn-ghost btn-sm" id="reset-demo" style="margin-top:8px;padding:4px 6px;font-size:11.4px;color:#6F6A63">Clear this demo</button>
     </div>
   </aside>
 
@@ -328,7 +360,9 @@
           : t.status==="permission" ? "I am at the permission step on this one. Nothing goes out until you approve it."
           : t.status==="queued" ? "Queued. I will start as soon as a slot is free."
           : "On it. Currently at "+STAGES[stageIndex(t.stage)].n.toLowerCase()+", next step is "+STAGES[Math.min(stageIndex(t.stage)+1,STAGES.length-1)].n.toLowerCase()+".";
-        feed+='<div class="msg agent"><div class="who">AI</div><div class="bubble">'+esc(reply)+'</div></div>';
+        feed+='<div class="msg agent"><div class="who">AI</div><div class="bubble">'+esc(reply)+
+          (t.status==="permission"?'<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-approve="'+t.id+'">Approve and let it finish</button></div>':'')+
+          '</div></div>';
       });
     }
     var q="";
@@ -351,6 +385,9 @@
     ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); submit(); } });
     Array.prototype.forEach.call(v.querySelectorAll("[data-open]"),function(el){
       el.addEventListener("click",function(){ S.implTask=el.getAttribute("data-open"); S.view="impl"; render(); });
+    });
+    Array.prototype.forEach.call(v.querySelectorAll("[data-approve]"),function(b){
+      b.addEventListener("click",function(){ approve(taskOf(b.getAttribute("data-approve"))); });
     });
     var f=document.getElementById("chat-feed"); if(f) f.scrollIntoView({block:"end"});
     function submit(){
@@ -441,7 +478,10 @@
         '</div>'+inner+'</div>';
     }
     var out=S.tasks.filter(function(t){return t.status==="permission"||t.status==="done";}).slice(-5).map(function(t){
-      var target=S.chans.linkedin.connected?"LinkedIn":S.chans.whatsapp.connected?"WhatsApp":"no channel connected";
+      var low=(t.text||"").toLowerCase();
+      var named = low.indexOf("whatsapp")>-1 ? "whatsapp" : low.indexOf("linkedin")>-1 ? "linkedin" : null;
+      var pick = named && S.chans[named].connected ? named : (S.chans.linkedin.connected?"linkedin":S.chans.whatsapp.connected?"whatsapp":null);
+      var target = pick==="linkedin"?"LinkedIn":pick==="whatsapp"?"WhatsApp":"no channel connected";
       var line=t.status==="permission"?"Approval request ready for "+target:"Result sent to "+target;
       return '<div class="qrow"><div><div class="txt">'+esc(short(t.text,80))+'</div><div class="next">'+esc(line)+'</div></div><div class="spacer"></div>'+statusChip(t)+'</div>';
     }).join("")||'<div class="empty">Nothing to send yet. Tasks waiting on approval or finished tasks show up here.</div>';
@@ -513,6 +553,17 @@
 
   Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
     b.addEventListener("click",function(){ S.view=b.getAttribute("data-view"); render(); });
+  });
+  document.getElementById("reset-demo").addEventListener("click",function(){
+    var m=document.getElementById("modal");
+    m.innerHTML='<div class="mh"><div class="mt">Clear this demo</div><div class="ms">Removes every task, the connected agent and the messaging connections from this browser. Nothing else is touched.</div></div>'+
+      '<div class="mf"><button class="btn btn-ghost" id="r-cancel">Cancel</button><button class="btn btn-primary" id="r-ok">Clear it</button></div>';
+    document.getElementById("modal-wrap").classList.add("on");
+    document.getElementById("r-cancel").addEventListener("click",closeModal);
+    document.getElementById("r-ok").addEventListener("click",function(){
+      S.tasks=[];S.agent={connected:false,name:"",endpoint:"",key:""};S.chans={linkedin:{connected:false,account:""},whatsapp:{connected:false,account:""}};
+      S.view="chat"; S.implTask=null; save(); closeModal(); render(); toast("Demo cleared. Start with Connect agent.");
+    });
   });
   document.getElementById("modal-wrap").addEventListener("click",function(e){ if(e.target.id==="modal-wrap") closeModal(); });
   document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeModal(); });
