@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vortixly Desk — client work in one place</title>
+<style>
+  :root{
+    --bg:#0A0A0B;
+    --panel:#111113;
+    --panel-2:#16161A;
+    --panel-3:#1C1C21;
+    --line:rgba(255,255,255,.09);
+    --line-soft:rgba(255,255,255,.055);
+    --ink:#F4F1EC;
+    --muted:#9B968E;
+    --muted-2:#6F6A63;
+    --red:#E8402F;
+    --red-soft:rgba(232,64,47,.14);
+    --amber:#E0A33C;
+    --amber-soft:rgba(224,163,60,.12);
+    --green:#5BB98C;
+    --green-soft:rgba(91,185,140,.12);
+    --radius:14px;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Inter","Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15.5px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:.005em;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background:
+      radial-gradient(900px 420px at 8% -12%, rgba(232,64,47,.13), transparent 62%),
+      radial-gradient(700px 400px at 100% 0%, rgba(255,255,255,.035), transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+  .app{position:relative;min-height:100%;display:flex;flex-direction:column}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:22px;
+    padding:18px 34px;
+    border-bottom:1px solid var(--line);
+    background:rgba(10,10,11,.72);
+    backdrop-filter:blur(14px);
+    position:sticky;top:0;z-index:45;
+  }
+  .brand{display:flex;align-items:baseline;gap:11px;white-space:nowrap}
+  .brand .mark{
+    font-weight:700;font-size:16px;letter-spacing:.20em;text-transform:uppercase;
+  }
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;margin-right:9px;transform:translateY(-1px)}
+  .brand .sub{
+    font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted-2);
+    border-left:1px solid var(--line);padding-left:11px;
+  }
+  .tabs{display:flex;gap:4px;margin-left:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+  .tab{
+    appearance:none;border:0;background:transparent;color:var(--muted);
+    font:inherit;font-size:13.5px;font-weight:500;
+    padding:7px 15px;border-radius:7px;cursor:pointer;letter-spacing:.01em;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--panel-3);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
+  .spacer{flex:1}
+  .btn{
+    appearance:none;font:inherit;font-size:13.5px;font-weight:600;letter-spacing:.01em;
+    border-radius:9px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--ink);transition:background .14s ease,border-color .14s ease,transform .06s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{background:var(--panel-3);border-color:rgba(255,255,255,.16)}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--red);border-color:var(--red);color:#fff}
+  .btn-primary:hover{background:#F1503F;border-color:#F1503F}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .btn-ghost:hover{background:var(--panel-2);color:var(--ink)}
+  .btn-sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+  .btn-approve{background:var(--red-soft);border-color:rgba(232,64,47,.42);color:#FF9A8E}
+  .btn-approve:hover{background:rgba(232,64,47,.22);border-color:rgba(232,64,47,.65);color:#FFB4AA}
+
+  /* ---------- layout ---------- */
+  main{flex:1;width:100%;max-width:1280px;margin:0 auto;padding:34px 34px 70px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px}
+  h1{font-size:26px;font-weight:600;letter-spacing:-.018em;line-height:1.2}
+  .lede{color:var(--muted);font-size:14.5px;margin-top:7px;max-width:62ch}
+  .eyebrow{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted-2);font-weight:600;margin-bottom:10px}
+
+  /* ---------- client blocks (work view) ---------- */
+  .client-block{margin-bottom:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+  .client-head{display:flex;align-items:center;gap:14px;padding:17px 20px;border-bottom:1px solid var(--line-soft);background:linear-gradient(180deg,rgba(255,255,255,.022),transparent)}
+  .avatar{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+    background:var(--panel-3);border:1px solid var(--line);
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--ink);
+  }
+  .client-name{font-size:15.5px;font-weight:600;letter-spacing:-.005em}
+  .client-contact{font-size:12.5px;color:var(--muted);margin-top:1px}
+  .client-head .spacer{flex:1}
+  .count-pill{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--panel-2)}
+  .task-row{
+    display:flex;align-items:center;gap:16px;padding:15px 20px;border-top:1px solid var(--line-soft);
+    cursor:pointer;transition:background .12s ease;
+  }
+  .task-row:first-child{border-top:0}
+  .task-row:hover{background:rgba(255,255,255,.028)}
+  .task-title{font-size:14.8px;font-weight:500;letter-spacing:-.004em}
+  .task-meta{font-size:12.3px;color:var(--muted-2);margin-top:2px}
+  .task-row .spacer{flex:1}
+  .chev{color:var(--muted-2);font-size:15px}
+
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11.5px;font-weight:600;letter-spacing:.02em;
+    padding:4px 10px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--muted);white-space:nowrap;
+  }
+  .chip .pip{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
+  .chip-progress{color:#B9B3AA}
+  .chip-waiting{color:var(--amber);border-color:rgba(224,163,60,.34);background:var(--amber-soft)}
+  .chip-approved{color:var(--green);border-color:rgba(91,185,140,.34);background:var(--green-soft)}
+  .chip-superseded{color:var(--muted-2);border-color:var(--line-soft);background:transparent}
+  .chip-deploy-none{color:var(--muted-2)}
+  .chip-deploy-staging{color:var(--amber);border-color:rgba(224,163,60,.28);background:transparent}
+  .chip-deploy-live{color:var(--green);border-color:rgba(91,185,140,.3);background:transparent}
+
+  /* ---------- empty state ---------- */
+  .empty{
+    border:1px dashed rgba(255,255,255,.14);border-radius:var(--radius);
+    padding:52px 40px;text-align:left;background:rgba(255,255,255,.012);
+  }
+  .empty h2{font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .empty p{color:var(--muted);font-size:14.3px;margin:9px 0 20px;max-width:56ch}
+  .empty-sm{padding:22px 4px;color:var(--muted-2);font-size:13.5px}
+
+  /* ---------- client view ---------- */
+  .client-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+  .picker-label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);font-weight:600}
+  .client-tabs{display:flex;gap:7px;flex-wrap:wrap}
+  .client-tab{
+    appearance:none;font:inherit;font-size:13px;font-weight:500;
+    padding:7px 14px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  }
+  .client-tab:hover{color:var(--ink);border-color:rgba(255,255,255,.18)}
+  .client-tab[aria-selected="true"]{background:var(--panel-3);color:var(--ink);border-color:rgba(255,255,255,.2)}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+  .column{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 18px;min-height:180px}
+  .column-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 14px}
+  .column-title{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .column-num{font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+  .card{
+    background:var(--panel-2);border:1px solid var(--line-soft);border-radius:11px;
+    padding:14px 15px;margin-bottom:10px;
+  }
+  .card:last-child{margin-bottom:0}
+  .card-title{font-size:14.2px;font-weight:500;letter-spacing:-.004em;line-height:1.4}
+  .card-sub{font-size:12.2px;color:var(--muted-2);margin-top:5px}
+  .card-tags{display:flex;align-items:center;gap:7px;margin-top:11px;flex-wrap:wrap}
+  .vtag{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:rgba(255,255,255,.02)}
+  .card-note{font-size:12.6px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft);line-height:1.5}
+
+  /* ---------- drawer ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:40;opacity:0;pointer-events:none;transition:opacity .18s ease}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{
+    position:fixed;top:0;right:0;bottom:0;width:min(520px,92vw);z-index:50;
+    background:var(--panel);border-left:1px solid var(--line);
+    display:flex;flex-direction:column;
+    transform:translateX(100%);transition:transform .22s cubic-bezier(.3,.7,.2,1);
+    box-shadow:-30px 0 60px rgba(0,0,0,.5);
+  }
+  .drawer.on{transform:translateX(0)}
+  .drawer-head{padding:22px 26px 18px;border-bottom:1px solid var(--line-soft)}
+  .drawer-top{display:flex;align-items:flex-start;gap:14px}
+  .drawer-top .spacer{flex:1}
+  .drawer-client{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700}
+  .drawer-title{font-size:20px;font-weight:600;letter-spacing:-.015em;margin-top:7px;line-height:1.3}
+  .drawer-meta{font-size:12.5px;color:var(--muted-2);margin-top:8px}
+  .drawer-body{padding:22px 26px 40px;overflow-y:auto;flex:1}
+  .field-label{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);font-weight:600;margin-bottom:8px}
+  .section{margin-bottom:26px}
+  .scope-text{font-size:14.2px;color:#DCD7CF;line-height:1.6;white-space:pre-wrap}
+  .hint{font-size:12.2px;color:var(--muted-2);margin-top:7px}
+  select,input,textarea{
+    font:inherit;font-size:14px;color:var(--ink);background:var(--panel-2);
+    border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;
+    outline:none;transition:border-color .14s ease,background .14s ease;
+  }
+  select:focus,input:focus,textarea:focus{border-color:rgba(232,64,47,.6);background:var(--panel-3)}
+  textarea{resize:vertical;min-height:84px;line-height:1.55}
+  ::placeholder{color:#5F5A54}
+  .rev{border:1px solid var(--line-soft);border-radius:11px;background:var(--panel-2);padding:14px 15px;margin-bottom:10px}
+  .rev-head{display:flex;align-items:center;gap:10px}
+  .rev-head .spacer{flex:1}
+  .rev-note{font-size:13.8px;color:#D8D3CB;margin-top:9px;line-height:1.55;white-space:pre-wrap}
+  .rev-foot{display:flex;align-items:center;gap:10px;margin-top:11px}
+  .rev-time{font-size:11.8px;color:var(--muted-2)}
+  .rev-foot .spacer{flex:1}
+  .rev-form{border:1px solid var(--line);border-radius:11px;padding:14px 15px;background:rgba(255,255,255,.015)}
+  .rev-form .row{display:flex;align-items:center;gap:10px;margin-top:11px}
+  .rev-form .row .spacer{flex:1}
+  .version-next{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .locked{font-size:12.5px;color:var(--muted-2)}
+
+  /* ---------- modal ---------- */
+  .modal-wrap{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px}
+  .modal-wrap.on{display:flex}
+  .modal{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 40px 80px rgba(0,0,0,.6);overflow:hidden}
+  .modal-head{padding:22px 24px 4px}
+  .modal-title{font-size:19px;font-weight:600;letter-spacing:-.012em}
+  .modal-sub{font-size:13.2px;color:var(--muted);margin-top:6px}
+  .modal-body{padding:18px 24px 4px}
+  .form-row{margin-bottom:15px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .modal-foot{display:flex;align-items:center;gap:10px;padding:16px 24px 22px}
+  .modal-foot .spacer{flex:1}
+
+  /* ---------- toast ---------- */
+  #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:80;opacity:0;pointer-events:none;transition:all .2s ease}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast-inner{
+    display:flex;align-items:center;gap:10px;
+    background:#1B1B20;border:1px solid var(--line);border-radius:10px;
+    padding:10px 16px;font-size:13.2px;box-shadow:0 18px 40px rgba(0,0,0,.5)
+  }
+  .toast-inner .dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+  .foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line-soft);display:flex;gap:16px;align-items:center;color:var(--muted-2);font-size:12px}
+  .foot .spacer{flex:1}
+
+  @media (max-width:1080px){
+    .board{grid-template-columns:1fr}
+    main{padding:26px 20px 60px}
+    .topbar{padding:14px 20px;flex-wrap:wrap;gap:12px}
+    .form-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span><span class="dot"></span><span class="mark">Vortixly</span></span>
+      <span class="sub">Desk</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tab-work" role="tab" aria-selected="true" data-view="work">Work</button>
+      <button class="tab" id="tab-client" role="tab" aria-selected="false" data-view="client">Client view</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="btn-new-client">New client</button>
+    <button class="btn btn-primary" id="btn-new-task">New task</button>
+  </header>
+
+  <main id="view"></main>
+
+  <div class="foot-wrap" style="max-width:1280px;margin:0 auto;width:100%;padding:0 34px 30px">
+    <div class="foot">
+      <span id="store-state">Saved in this browser</span>
+      <div class="spacer"></div>
+      <span>One file. No server. Nothing leaves this machine.</span>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="drawer-top">
+      <div>
+        <div class="drawer-client" id="d-client"></div>
+        <div class="drawer-title" id="d-title"></div>
+        <div class="drawer-meta" id="d-meta"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost btn-sm" id="d-close" aria-label="Close">Close</button>
+    </div>
+  </div>
+  <div class="drawer-body" id="d-body"></div>
+</aside>
+
+<div class="modal-wrap" id="modal-wrap">
+  <div class="modal" id="modal"></div>
+</div>
+
+<div id="toast"><div class="toast-inner"><span class="dot"></span><span id="toast-text"></span></div></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "vortixly-desk-v1";
+  var state = { clients: [], tasks: [], revisions: [], view: "work", activeClient: null, openTaskId: null };
+  var DAYS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  /* ---------- storage ---------- */
+  function uid(p){ return p + "-" + Math.random().toString(36).slice(2,9); }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      var d = JSON.parse(raw);
+      state.clients = d.clients || [];
+      state.tasks = d.tasks || [];
+      state.revisions = d.revisions || [];
+    }catch(e){ /* corrupt store: start clean rather than crash */ }
+  }
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify({clients:state.clients, tasks:state.tasks, revisions:state.revisions}));
+    }catch(e){
+      toast("This browser refused to save. Data is only in this tab.");
+    }
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function fmt(ts){
+    var d = new Date(ts);
+    var now = new Date();
+    var sameDay = d.toDateString() === now.toDateString();
+    var t = d.getHours().toString().padStart(2,"0") + ":" + d.getMinutes().toString().padStart(2,"0");
+    if(sameDay) return "today, " + t;
+    return d.getDate() + " " + DAYS[d.getMonth()] + ", " + t;
+  }
+  function clientOf(id){ return state.clients.filter(function(c){return c.id===id;})[0] || null; }
+  function taskOf(id){ return state.tasks.filter(function(t){return t.id===id;})[0] || null; }
+  function revsOf(taskId){
+    return state.revisions.filter(function(r){return r.taskId===taskId;})
+      .sort(function(a,b){ return b.version - a.version; });
+  }
+  function latestRev(taskId){
+    var r = revsOf(taskId);
+    return r.length ? r[0] : null;
+  }
+  function statusChip(task){
+    if(task.status === "approved") return '<span class="chip chip-approved"><span class="pip"></span>Approved</span>';
+    if(task.status === "waiting")  return '<span class="chip chip-waiting"><span class="pip"></span>Waiting on approval</span>';
+    return '<span class="chip chip-progress"><span class="pip"></span>In progress</span>';
+  }
+  var DEPLOYS = {
+    none:    {label:"Not deployed", cls:"chip-deploy-none"},
+    staging: {label:"Staging",      cls:"chip-deploy-staging"},
+    live:    {label:"Live",         cls:"chip-deploy-live"}
+  };
+  function deployChip(task){
+    var d = DEPLOYS[task.deploy] || DEPLOYS.none;
+    return '<span class="chip ' + d.cls + '"><span class="pip"></span>' + d.label + '</span>';
+  }
+  function initials(name){
+    return name.trim().split(/\s+/).slice(0,2).map(function(w){return w[0] ? w[0].toUpperCase() : "";}).join("");
+  }
+  function toast(msg){
+    var t = document.getElementById("toast");
+    document.getElementById("toast-text").textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toast._h);
+    toast._h = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+  }
+
+  /* ---------- rendering ---------- */
+  function render(){
+    document.getElementById("tab-work").setAttribute("aria-selected", state.view === "work" ? "true":"false");
+    document.getElementById("tab-client").setAttribute("aria-selected", state.view === "client" ? "true":"false");
+    if(state.view === "work") renderWork(); else renderClientView();
+    if(state.openTaskId) renderDrawer();
+  }
+
+  function renderWork(){
+    var v = document.getElementById("view");
+    var total = state.tasks.length;
+    var head =
+      '<div class="page-head"><div>' +
+        '<div class="eyebrow">Client work</div>' +
+        '<h1>Every open thread, one place</h1>' +
+        '<div class="lede">A client, a task, a version history, and the deploy status the client can check themselves.</div>' +
+      '</div>' +
+      (state.clients.length ? '<button class="btn btn-primary" id="head-new-task">New task</button>' : '') +
+      '</div>';
+
+    if(!state.clients.length){
+      v.innerHTML = head +
+        '<div class="empty">' +
+          '<h2>No clients yet</h2>' +
+          '<p>Add the client you are working with, then open a task against them. Everything you add is saved in this browser, so it is still here after you close the tab.</p>' +
+          '<button class="btn btn-primary" id="empty-new-client">Add the first client</button>' +
+        '</div>';
+      document.getElementById("empty-new-client").addEventListener("click", openClientModal);
+      return;
+    }
+
+    var html = head;
+    state.clients.forEach(function(c){
+      var tasks = state.tasks.filter(function(t){return t.clientId === c.id;});
+      html += '<section class="client-block">' +
+        '<div class="client-head">' +
+          '<div class="avatar">' + esc(initials(c.name)) + '</div>' +
+          '<div><div class="client-name">' + esc(c.name) + '</div>' +
+          (c.contact ? '<div class="client-contact">' + esc(c.contact) + '</div>' : '') +
+          '</div><div class="spacer"></div>' +
+          '<span class="count-pill">' + (tasks.length === 1 ? "1 task" : tasks.length + " tasks") + '</span>' +
+          '<button class="btn btn-sm" data-add-task="' + c.id + '">Add task</button>' +
+        '</div>';
+      if(!tasks.length){
+        html += '<div class="empty-sm" style="padding:18px 20px">No task against this client yet.</div>';
+      } else {
+        tasks.forEach(function(t){
+          var lr = latestRev(t.id);
+          html += '<div class="task-row" data-task="' + t.id + '">' +
+            '<div><div class="task-title">' + esc(t.title) + '</div>' +
+            '<div class="task-meta">' +
+              (lr ? "Latest v" + lr.version + " · added " + fmt(lr.createdAt) : "No revision yet") +
+            '</div></div>' +
+            '<div class="spacer"></div>' +
+            (lr ? '<span class="vtag">v' + lr.version + '</span>' : '') +
+            deployChip(t) + statusChip(t) +
+            '<span class="chev">›</span>' +
+          '</div>';
+        });
+      }
+      html += '</section>';
+    });
+    v.innerHTML = html;
+
+    Array.prototype.forEach.call(v.querySelectorAll("[data-task]"), function(el){
+      el.addEventListener("click", function(){ openTask(el.getAttribute("data-task")); });
+    });
+    Array.prototype.forEach.call(v.querySelectorAll("[data-add-task]"), function(el){
+      el.addEventListener("click", function(){ openTaskModal(el.getAttribute("data-add-task")); });
+    });
+    var hnt = document.getElementById("head-new-task");
+    if(hnt) hnt.addEventListener("click", function(){ openTaskModal(); });
+  }
+
+  function renderClientView(){
+    var v = document.getElementById("view");
+    if(!state.clients.length){
+      v.innerHTML =
+        '<div class="page-head"><div><div class="eyebrow">Client view</div>' +
+        '<h1>What the client sees</h1>' +
+        '<div class="lede">One client at a time: what is in progress, what is waiting on their approval, and what is done.</div></div></div>' +
+        '<div class="empty"><h2>No client to show yet</h2>' +
+        '<p>This view is built from your clients. Add one, give them a task, and this page becomes the link you send them.</p>' +
+        '<button class="btn btn-primary" id="cv-new-client">New client</button></div>';
+      document.getElementById("cv-new-client").addEventListener("click", openClientModal);
+      return;
+    }
+    if(!state.activeClient || !clientOf(state.activeClient)) state.activeClient = state.clients[0].id;
+    var c = clientOf(state.activeClient);
+    var tasks = state.tasks.filter(function(t){return t.clientId === c.id;});
+    var buckets = {in_progress:[], waiting:[], approved:[]};
+    tasks.forEach(function(t){
+      if(t.status === "approved") buckets.approved.push(t);
+      else if(t.status === "waiting") buckets.waiting.push(t);
+      else buckets.in_progress.push(t);
+    });
+
+    var html =
+      '<div class="page-head"><div>' +
+        '<div class="eyebrow">Client view</div>' +
+        '<h1>' + esc(c.name) + '</h1>' +
+        '<div class="lede">Everything you have asked for, in the state it is actually in. No email needed to find out.</div>' +
+      '</div>' +
+      '<span class="chip chip-progress"><span class="pip"></span>' + (c.contact ? esc(c.contact) : "No contact saved") + '</span>' +
+      '</div>' +
+      '<div class="client-picker"><span class="picker-label">Showing</span><div class="client-tabs">' +
+      state.clients.map(function(cl){
+        return '<button class="client-tab" data-pick="' + cl.id + '" aria-selected="' + (cl.id===c.id) + '">' + esc(cl.name) + '</button>';
+      }).join("") +
+      '</div></div>' +
+      '<div class="board">' +
+        column("In progress", buckets.in_progress) +
+        column("Waiting on your approval", buckets.waiting) +
+        column("Done", buckets.approved) +
+      '</div>';
+
+    v.innerHTML = html;
+    Array.prototype.forEach.call(v.querySelectorAll("[data-pick]"), function(el){
+      el.addEventListener("click", function(){ state.activeClient = el.getAttribute("data-pick"); render(); });
+    });
+
+    function column(title, list){
+      var body = list.length ? list.map(card).join("") : '<div class="empty-sm">Nothing here right now.</div>';
+      return '<div class="column"><div class="column-head">' +
+        '<span class="column-title">' + title + '</span>' +
+        '<span class="column-num">' + list.length + '</span></div>' + body + '</div>';
+    }
+    function card(t){
+      var lr = latestRev(t.id);
+      var note = "";
+      if(lr && lr.note) note = '<div class="card-note">' + esc(lr.note) + '</div>';
+      return '<div class="card">' +
+        '<div class="card-title">' + esc(t.title) + '</div>' +
+        '<div class="card-sub">' + (lr ? "Version " + lr.version + " · " + fmt(lr.createdAt) : "No version shared yet") + '</div>' +
+        '<div class="card-tags">' +
+          (lr ? '<span class="vtag">v' + lr.version + '</span>' : '') +
+          deployChip(t) +
+          (t.status === "approved" ? '<span class="chip chip-approved"><span class="pip"></span>Approved</span>' : '') +
+        '</div>' + note +
+      '</div>';
+    }
+  }
+
+  function renderDrawer(){
+    var t = taskOf(state.openTaskId);
+    if(!t){ closeDrawer(); return; }
+    var c = clientOf(t.clientId) || {name:"Unknown client"};
+    var revs = revsOf(t.id);
+    var nextV = revs.length + 1;
+
+    document.getElementById("d-client").textContent = c.name;
+    document.getElementById("d-title").textContent = t.title;
+    document.getElementById("d-meta").innerHTML = "Opened " + fmt(t.createdAt) + " · " + (revs.length === 1 ? "1 revision" : revs.length + " revisions");
+
+    var html = "";
+    html += '<div class="section"><div class="field-label">Status</div>' + statusChip(t) + '</div>';
+    if(t.brief){
+      html += '<div class="section"><div class="field-label">Scope</div><div class="scope-text">' + esc(t.brief) + '</div></div>';
+    }
+    html += '<div class="section"><div class="field-label">Deploy status</div>' +
+      '<select id="d-deploy">' +
+        '<option value="none"' + (t.deploy==="none"?" selected":"") + '>Not deployed</option>' +
+        '<option value="staging"' + (t.deploy==="staging"?" selected":"") + '>Staging</option>' +
+        '<option value="live"' + (t.deploy==="live"?" selected":"") + '>Live</option>' +
+      '</select>' +
+      '<div class="hint">The client view shows this exactly as it is set here.</div></div>';
+
+    html += '<div class="section"><div class="field-label">Revisions</div>';
+    if(!revs.length){
+      html += '<div class="empty-sm" style="padding:6px 0 14px">No revision yet. Add the first version below and the client can approve it.</div>';
+    }
+    revs.forEach(function(r){
+      var approved = r.status === "approved";
+      var superseded = r.status === "superseded";
+      var stateChip = approved ? '<span class="chip chip-approved"><span class="pip"></span>Approved</span>'
+                    : superseded ? '<span class="chip chip-superseded"><span class="pip"></span>Superseded</span>'
+                    : '<span class="chip chip-waiting"><span class="pip"></span>Waiting on approval</span>';
+      html += '<div class="rev">' +
+        '<div class="rev-head">' +
+          '<span class="vtag">v' + r.version + '</span>' + stateChip +
+          '<div class="spacer"></div>' +
+          '<span class="rev-time">' + fmt(r.createdAt) + '</span>' +
+        '</div>' +
+        '<div class="rev-note">' + esc(r.note) + '</div>' +
+        '<div class="rev-foot">' +
+          '<span class="rev-time">' + (approved ? "Approved " + fmt(r.approvedAt) : superseded ? "Replaced by a newer version" : "Shared with the client") + '</span>' +
+          '<div class="spacer"></div>' +
+          (approved || superseded ? '' : '<button class="btn btn-sm btn-approve" data-approve="' + r.id + '">Approve v' + r.version + '</button>') +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+
+    html += '<div class="section"><div class="field-label">Add a revision</div>' +
+      '<div class="rev-form">' +
+        '<textarea id="d-note" placeholder="What changed in this version? One or two plain sentences."></textarea>' +
+        '<div class="row"><span class="version-next">Next version · v' + nextV + '</span><div class="spacer"></div>' +
+        '<button class="btn btn-primary btn-sm" id="d-add">Add revision v' + nextV + '</button></div>' +
+      '</div>' +
+      '<div class="hint">Every earlier version stays on this task, so nothing gets lost when you change your mind.</div></div>';
+
+    document.getElementById("d-body").innerHTML = html;
+
+    document.getElementById("d-deploy").addEventListener("change", function(e){
+      t.deploy = e.target.value;
+      save(); render();
+      toast("Deploy status set to " + DEPLOYS[t.deploy].label + ".");
+    });
+    var addBtn = document.getElementById("d-add");
+    addBtn.addEventListener("click", function(){
+      var note = document.getElementById("d-note").value.trim();
+      if(!note){ document.getElementById("d-note").focus(); toast("Write what changed in this version first."); return; }
+      addRevision(t, note);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-approve]"), function(b){
+      b.addEventListener("click", function(){ approve(b.getAttribute("data-approve")); });
+    });
+  }
+
+  /* ---------- actions ---------- */
+  function addRevision(task, note){
+    var revs = revsOf(task.id);
+    var v = revs.length + 1;
+    state.revisions.forEach(function(r){
+      if(r.taskId === task.id && r.status === "waiting") r.status = "superseded";
+    });
+    state.revisions.push({
+      id: uid("rev"), taskId: task.id, version: v, note: note,
+      status: "waiting", createdAt: Date.now(), approvedAt: null
+    });
+    task.status = "waiting";
+    task.updatedAt = Date.now();
+    save(); render();
+    toast("Version " + v + " added. The client sees it as waiting on their approval.");
+  }
+
+  function approve(revId){
+    var r = state.revisions.filter(function(x){return x.id===revId;})[0];
+    if(!r) return;
+    var t = taskOf(r.taskId);
+    if(!t) return;
+    r.status = "approved";
+    r.approvedAt = Date.now();
+    t.status = "approved";
+    t.updatedAt = Date.now();
+    save(); render();
+    toast("Version " + r.version + " approved. Task moved to approved.");
+  }
+
+  function openTask(id){
+    state.openTaskId = id;
+    document.getElementById("drawer").classList.add("on");
+    document.getElementById("drawer").setAttribute("aria-hidden","false");
+    document.getElementById("scrim").classList.add("on");
+    renderDrawer();
+  }
+  function closeDrawer(){
+    state.openTaskId = null;
+    document.getElementById("drawer").classList.remove("on");
+    document.getElementById("drawer").setAttribute("aria-hidden","true");
+    document.getElementById("scrim").classList.remove("on");
+  }
+
+  /* ---------- modals ---------- */
+  function openClientModal(){
+    var m = document.getElementById("modal");
+    m.innerHTML =
+      '<div class="modal-head"><div class="modal-title">New client</div>' +
+      '<div class="modal-sub">One client, one place. Their work lives under this name from here on.</div></div>' +
+      '<div class="modal-body">' +
+        '<div class="form-row"><div class="field-label">Client name</div>' +
+        '<input id="m-client-name" placeholder="Northline Logistics" autocomplete="off"></div>' +
+        '<div class="form-row"><div class="field-label">Main contact</div>' +
+        '<input id="m-client-contact" placeholder="Priya Menon, operations head" autocomplete="off"></div>' +
+      '</div>' +
+      '<div class="modal-foot"><div class="spacer"></div>' +
+      '<button class="btn btn-ghost" id="m-cancel">Cancel</button>' +
+      '<button class="btn btn-primary" id="m-save">Add client</button></div>';
+    showModal();
+    var nameEl = document.getElementById("m-client-name");
+    setTimeout(function(){ nameEl.focus(); }, 30);
+    document.getElementById("m-cancel").addEventListener("click", hideModal);
+    document.getElementById("m-save").addEventListener("click", function(){
+      var name = nameEl.value.trim();
+      if(!name){ nameEl.focus(); return; }
+      var c = { id: uid("cli"), name: name, contact: document.getElementById("m-client-contact").value.trim(), createdAt: Date.now() };
+      state.clients.push(c);
+      if(!state.activeClient) state.activeClient = c.id;
+      save(); hideModal(); render();
+      toast("Client added. Now open a task against them.");
+    });
+    nameEl.addEventListener("keydown", function(e){ if(e.key==="Enter") document.getElementById("m-save").click(); });
+  }
+
+  function openTaskModal(clientId){
+    if(!state.clients.length){ openClientModal(); return; }
+    var m = document.getElementById("modal");
+    var opts = state.clients.map(function(c){
+      return '<option value="' + c.id + '"' + (c.id === clientId ? " selected" : "") + '>' + esc(c.name) + '</option>';
+    }).join("");
+    m.innerHTML =
+      '<div class="modal-head"><div class="modal-title">New task</div>' +
+      '<div class="modal-sub">A piece of work for one client. Revisions and deploy status hang off it.</div></div>' +
+      '<div class="modal-body">' +
+        '<div class="form-row"><div class="field-label">Client</div><select id="m-task-client">' + opts + '</select></div>' +
+        '<div class="form-row"><div class="field-label">Task</div>' +
+        '<input id="m-task-title" placeholder="Pricing page rewrite" autocomplete="off"></div>' +
+        '<div class="form-row"><div class="field-label">What it covers</div>' +
+        '<textarea id="m-task-brief" placeholder="Two lines the client would recognise: what changes and what it replaces."></textarea></div>' +
+        '<div class="form-row"><div class="field-label">Deploy status</div>' +
+        '<select id="m-task-deploy"><option value="none" selected>Not deployed</option><option value="staging">Staging</option><option value="live">Live</option></select></div>' +
+      '</div>' +
+      '<div class="modal-foot"><div class="spacer"></div>' +
+      '<button class="btn btn-ghost" id="m-cancel">Cancel</button>' +
+      '<button class="btn btn-primary" id="m-save">Create task</button></div>';
+    showModal();
+    var titleEl = document.getElementById("m-task-title");
+    setTimeout(function(){ titleEl.focus(); }, 30);
+    document.getElementById("m-cancel").addEventListener("click", hideModal);
+    document.getElementById("m-save").addEventListener("click", function(){
+      var title = titleEl.value.trim();
+      if(!title){ titleEl.focus(); return; }
+      var t = {
+        id: uid("tsk"),
+        clientId: document.getElementById("m-task-client").value,
+        title: title,
+        brief: document.getElementById("m-task-brief").value.trim(),
+        deploy: document.getElementById("m-task-deploy").value,
+        status: "in_progress",
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      state.tasks.push(t);
+      save(); hideModal(); render();
+      openTask(t.id);
+      toast("Task created against " + (clientOf(t.clientId) || {}).name + ".");
+    });
+  }
+
+  function showModal(){
+    document.getElementById("modal-wrap").classList.add("on");
+    document.getElementById("scrim").classList.add("on");
+  }
+  function hideModal(){
+    document.getElementById("modal-wrap").classList.remove("on");
+    if(!state.openTaskId) document.getElementById("scrim").classList.remove("on");
+  }
+
+  /* ---------- wiring ---------- */
+  document.getElementById("tab-work").addEventListener("click", function(){ closeDrawer(); state.view="work"; render(); });
+  document.getElementById("tab-client").addEventListener("click", function(){ closeDrawer(); state.view="client"; render(); });
+  document.getElementById("btn-new-client").addEventListener("click", function(){ closeDrawer(); openClientModal(); });
+  document.getElementById("btn-new-task").addEventListener("click", function(){ closeDrawer(); openTaskModal(); });
+  document.getElementById("d-close").addEventListener("click", closeDrawer);
+  document.getElementById("scrim").addEventListener("click", function(){ hideModal(); closeDrawer(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ hideModal(); closeDrawer(); }
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
